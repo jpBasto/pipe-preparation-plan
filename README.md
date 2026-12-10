@@ -1,10 +1,10 @@
-# 🎯 PI Preparation Plan - Visual Dependency Map
+# 🎯 PIPE Preparation Plan - Visual Dependency Map
 
 An interactive, single-page web application designed to help Agile Release Trains (ARTs) and Agile teams plan, visualize, and manage dependencies leading up to **Program Increment (PI) Planning** (SAFe framework).
 
 ## 📋 Purpose
 
-Preparing for a successful PI Planning event requires coordination across multiple roles, sprints, and organizational layers. This tool provides a structured **6-Sprint Visual Activity Map** divided into two primary swimlanes:
+Preparing for a successful PIPE Planning event requires coordination across multiple roles, sprints, and organizational layers. This tool provides a structured **6-Sprint Visual Activity Map** divided into two primary swimlanes:
 
 * **🎯 ART Layer:** Program-level activities led by Business Owners (BO), Product Management (PM), Release Train Engineers (RTE), and System Architects.
 * **👥 Team Layer:** Team-level execution and refinement led by Scrum Masters (SM), Product Owners (PO), Tech Leads, and Developers.
