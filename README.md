@@ -47,18 +47,19 @@ Because this tool is built as a standalone HTML file with zero external dependen
 
 ### 3. Customizing Your Plan
 
-* **Move Activities:** Drag and drop any card between sprints or across the **ART** and **Team** layers.
+* **Move Activities:** Drag and drop any card between sprints or across the **ART** and **Team** layers. A blue line shows exactly where it will land, so you can also reorder cards within a sprint. On a tablet or phone, **press and hold** a card until it lifts, then drag it.
 * **Edit Activities:** Hover over a card and click the blue **edit** button in its top-right corner to change its title, description, roles, key outcomes, and the activities it **needs** or is **used by**. Links are always kept on both activities.
-* **Add Activities:** Click **New activity** to create an activity in a chosen sprint and layer, including its links.
+* **Add Activities:** Click **New activity** to create an activity in a chosen sprint and layer, including its links. If something required is missing, the window points to it.
 * **Delete Activities:** Use **Delete activity** at the bottom of the edit window. A notice lets you **Undo** for a few seconds.
 
 ### 4. Saving & Loading
 
 Your plan is **saved automatically in your browser** after every change, so closing the tab or reloading the page doesn't lose your work. To share a plan or keep a copy, save it to a file.
 
+* **New plan:** Starts an empty plan with the same six sprints. A notice lets you **Undo**.
 * **Save to file:** Downloads the current plan as a timestamped `.json` file.
 * **Load from file:** Opens a `.json` plan. A notice lets you **Undo** if you loaded the wrong file.
-  * *Tip:* Use `PIPE_preparation-plan-EMPTY.json` to start from scratch, or `PIPE_preparation-AI generated data.json` to restore the default SAFe template.
+  * *Tip:* Load `PIPE_preparation-sample-plan.json` to restore the default SAFe template.
 * **Not saved to a file:** Appears in the toolbar when you have changes that aren't in a file yet.
 * **Discard changes:** Next to that notice. Throws away your changes and goes back to the last file you saved or loaded (or to the default template if you haven't used a file yet). This can be undone too.
 
@@ -78,6 +79,8 @@ Your plan is **saved automatically in your browser** after every change, so clos
 | **/** | Jump to the search box |
 | **Esc** | Close a window, clear the search, or clear the selection |
 
+While a window is open, **Tab** stays inside it, and closing it returns you to where you were.
+
 ## 🧪 Tests
 
 Browser tests in the `tests/` folder check the main features (saving, undo, editing, search, filters, the matrix and more). They run automatically on GitHub for every pull request. To run them yourself:
@@ -91,7 +94,7 @@ pytest tests
 ## 📁 Included Files
 
 * `index.html`: The complete, self-contained interactive web application (HTML/CSS/JS).
-* `PIPE_preparation-AI generated data.json`: Default dataset containing standard SAFe PI preparation activities across 6 sprints.
+* `PIPE_preparation-sample-plan.json`: Default dataset containing standard SAFe PI preparation activities across 6 sprints.
 * `PIPE_preparation-plan-EMPTY.json`: A blank 6-sprint template structure for creating custom plans from scratch.
 * `tests/`: Automated browser tests.
 * `.github/workflows/tests.yml`: Runs the tests on GitHub.

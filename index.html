@@ -534,6 +534,9 @@
 
         /* Activity cards */
         .activity-card {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
@@ -591,6 +594,26 @@
             border-top-color: var(--inverse-bg);
             z-index: 1001;
             pointer-events: none;
+        }
+
+        /* Line showing where a dragged card will land */
+        .drop-indicator {
+            height: 3px;
+            margin: -6px 2px 7px;
+            border-radius: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-ring);
+            pointer-events: none;
+        }
+
+        /* Copy of the card that follows the finger while dragging on touch screens */
+        .drag-ghost {
+            position: fixed;
+            z-index: 4000;
+            pointer-events: none;
+            opacity: 0.92;
+            transform: rotate(2deg);
+            box-shadow: var(--shadow-lg) !important;
         }
 
         .activity-card.dragging {
@@ -860,6 +883,42 @@
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
+        /* Keep focused fields clear of the dialog's sticky title bar */
+        .modal-body input,
+        .modal-body textarea,
+        .modal-body select {
+            scroll-margin-top: 96px;
+        }
+
+        .field-error {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--danger);
+        }
+
+        .field-error:not([hidden]) + .btn-add {
+            margin-top: 10px;
+        }
+
+        .field-error[hidden] {
+            display: none;
+        }
+
+        .form-group input[aria-invalid="true"],
+        .form-group textarea[aria-invalid="true"] {
+            border-color: var(--danger);
+        }
+
+        .form-group input[aria-invalid="true"]:focus,
+        .form-group textarea[aria-invalid="true"]:focus {
+            box-shadow: 0 0 0 3px var(--danger-soft);
+        }
+
+        .role-selector[aria-invalid="true"] .role-checkbox-label {
+            border-color: var(--danger);
+        }
+
         .form-hint {
             font-size: 12px;
             color: var(--text-muted);
@@ -872,8 +931,13 @@
             gap: 6px;
         }
 
+        /* Visually hidden but still reachable with the keyboard */
         .role-checkbox {
-            display: none;
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
         }
 
         .form-group .role-checkbox-label {
@@ -888,6 +952,11 @@
             color: var(--text-muted);
             transition: all 0.15s ease;
             background: var(--surface);
+        }
+
+        .role-checkbox:focus-visible + .role-checkbox-label {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         .form-group .role-checkbox-label:hover {
@@ -1439,6 +1508,7 @@
         
         <div class="controls">
             <div class="control-section">
+                <button class="btn btn-primary" onclick="newPlan()" title="Start an empty plan with the same sprints">New plan</button>
                 <button class="btn btn-primary" id="saveFileButton" onclick="saveToFile()">Save to file</button>
                 <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Load from file</button>
                 <button class="btn btn-primary" onclick="window.print()" title="Print the board or save it as PDF">Print</button>
@@ -1479,20 +1549,20 @@
     </div>
     
     <div class="modal" id="activityModal">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
             <div class="modal-header">
                 <h2 id="modalTitle">New Activity</h2>
-                <button class="modal-close" onclick="closeModal()">×</button>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
             </div>
             <div class="modal-body" id="modalBody"></div>
         </div>
     </div>
     
     <div class="modal" id="matrixModal">
-        <div class="modal-content" style="max-width: 90%;">
+        <div class="modal-content" style="max-width: 90%;" role="dialog" aria-modal="true" aria-labelledby="matrixTitle">
             <div class="modal-header">
-                <h2>Dependency matrix</h2>
-                <button class="modal-close" onclick="closeMatrixModal()">×</button>
+                <h2 id="matrixTitle">Dependency matrix</h2>
+                <button class="modal-close" onclick="closeMatrixModal()" aria-label="Close">×</button>
             </div>
             <div class="matrix-view" id="matrixView"></div>
         </div>
@@ -2190,6 +2260,11 @@
                 return;
             }
 
+            if (e.key === 'Tab' && (activityModalOpen || matrixOpen)) {
+                trapFocus(e, document.getElementById(activityModalOpen ? 'activityModal' : 'matrixModal'));
+                return;
+            }
+
             if (e.key === '/' && !activityModalOpen && !matrixOpen && !isTyping(e.target)) {
                 e.preventDefault();
                 document.getElementById('searchInput').focus();
@@ -2395,51 +2470,189 @@
             return card;
         }
 
+        // ---------- Drag and drop ----------
+        let dropIndicator = null;
+        let currentDrop = null;
+
+        // Work out where a card dropped at (x, y) should go.
+        function findDropTarget(x, y) {
+            const el = document.elementFromPoint(x, y);
+            const section = el && el.closest('.layer-section');
+            if (!section) return null;
+            const cards = [...section.querySelectorAll('.activity-card:not(.dragging):not(.hidden)')];
+            const before = cards.find(card => {
+                const box = card.getBoundingClientRect();
+                return y < box.top + box.height / 2;
+            });
+            return { section, beforeCard: before || null };
+        }
+
+        function showDropTarget(target) {
+            document.querySelectorAll('.layer-section.drag-over').forEach(sec => {
+                if (!target || sec !== target.section) sec.classList.remove('drag-over');
+            });
+            if (!dropIndicator) {
+                dropIndicator = document.createElement('div');
+                dropIndicator.className = 'drop-indicator';
+            }
+            currentDrop = target;
+            if (!target) {
+                dropIndicator.remove();
+                return;
+            }
+            target.section.classList.add('drag-over');
+            if (target.beforeCard) {
+                target.section.insertBefore(dropIndicator, target.beforeCard);
+            } else {
+                target.section.appendChild(dropIndicator);
+            }
+        }
+
+        function finishDrag(drop) {
+            const id = draggedActivity;
+            showDropTarget(null);
+            document.querySelectorAll('.activity-card.dragging').forEach(c => c.classList.remove('dragging'));
+            draggedActivity = null;
+            if (!id || !drop) return;
+            moveActivity(
+                id,
+                parseInt(drop.section.dataset.sprintIndex),
+                drop.section.dataset.layer,
+                drop.beforeCard ? drop.beforeCard.dataset.id : null
+            );
+        }
+
         function setupDragAndDrop() {
+            // Mouse (and pen) dragging
             document.addEventListener('dragstart', (e) => {
-                if (e.target.classList.contains('activity-card')) {
+                if (e.target.classList && e.target.classList.contains('activity-card')) {
                     draggedActivity = e.target.dataset.id;
                     e.target.classList.add('dragging');
-                }
-            });
-
-            document.addEventListener('dragend', (e) => {
-                if (e.target.classList.contains('activity-card')) {
-                    e.target.classList.remove('dragging');
-                    draggedActivity = null;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', draggedActivity);
                 }
             });
 
             document.addEventListener('dragover', (e) => {
+                if (!draggedActivity) return;
                 e.preventDefault();
-                const section = e.target.closest('.layer-section');
-                if (section) {
-                    section.classList.add('drag-over');
-                }
-            });
-
-            document.addEventListener('dragleave', (e) => {
-                const section = e.target.closest('.layer-section');
-                if (section && !section.contains(e.relatedTarget)) {
-                    section.classList.remove('drag-over');
-                }
+                showDropTarget(findDropTarget(e.clientX, e.clientY));
             });
 
             document.addEventListener('drop', (e) => {
+                if (!draggedActivity) return;
                 e.preventDefault();
-                const section = e.target.closest('.layer-section');
-                if (section && draggedActivity) {
-                    section.classList.remove('drag-over');
-                    const sprintIndex = parseInt(section.dataset.sprintIndex);
-                    const layer = section.dataset.layer;
-                    moveActivity(draggedActivity, sprintIndex, layer);
-                }
+                finishDrag(findDropTarget(e.clientX, e.clientY) || currentDrop);
             });
+
+            document.addEventListener('dragend', () => {
+                if (draggedActivity) finishDrag(null);
+            });
+
+            setupTouchDrag();
         }
 
-        function moveActivity(activityId, newSprintIndex, newLayer) {
+        // Touch screens: press and hold a card, then drag it.
+        function setupTouchDrag() {
+            const HOLD_MS = 350;
+            let holdTimer = null;
+            let touchCard = null;
+            let ghost = null;
+            let startX = 0;
+            let startY = 0;
+            let offsetX = 0;
+            let offsetY = 0;
+            let suppressClickUntil = 0;
+
+            const reset = () => {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+                touchCard = null;
+                if (ghost) ghost.remove();
+                ghost = null;
+            };
+
+            document.addEventListener('touchstart', (e) => {
+                const card = e.target.closest && e.target.closest('.activity-card');
+                if (!card || e.touches.length > 1 || e.target.closest('.edit-icon')) return;
+                const t = e.touches[0];
+                touchCard = card;
+                startX = t.clientX;
+                startY = t.clientY;
+                holdTimer = setTimeout(() => {
+                    const box = card.getBoundingClientRect();
+                    offsetX = startX - box.left;
+                    offsetY = startY - box.top;
+                    draggedActivity = card.dataset.id;
+                    card.classList.add('dragging');
+                    ghost = card.cloneNode(true);
+                    ghost.classList.remove('dragging', 'selected', 'dependency-source', 'dependency-target');
+                    ghost.classList.add('drag-ghost');
+                    ghost.style.width = `${box.width}px`;
+                    ghost.style.left = `${box.left}px`;
+                    ghost.style.top = `${box.top}px`;
+                    document.body.appendChild(ghost);
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }, HOLD_MS);
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!touchCard) return;
+                const t = e.touches[0];
+                if (!draggedActivity) {
+                    // Moving before the hold finished means the person is scrolling.
+                    if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) reset();
+                    return;
+                }
+                e.preventDefault();
+                ghost.style.left = `${t.clientX - offsetX}px`;
+                ghost.style.top = `${t.clientY - offsetY}px`;
+
+                // Scroll when the finger is near an edge, so far sprints can be reached.
+                const edge = 60;
+                const board = document.querySelector('.content');
+                if (t.clientX < edge) board.scrollLeft -= 20;
+                if (t.clientX > window.innerWidth - edge) board.scrollLeft += 20;
+                if (t.clientY < edge) window.scrollBy(0, -20);
+                if (t.clientY > window.innerHeight - edge) window.scrollBy(0, 20);
+
+                showDropTarget(findDropTarget(t.clientX, t.clientY));
+            }, { passive: false });
+
+            const end = (e) => {
+                if (!touchCard) return;
+                const wasDragging = !!draggedActivity;
+                const t = e.changedTouches && e.changedTouches[0];
+                const drop = wasDragging && t && e.type === 'touchend' ? (findDropTarget(t.clientX, t.clientY) || currentDrop) : null;
+                reset();
+                if (wasDragging) {
+                    suppressClickUntil = Date.now() + 500;
+                    finishDrag(drop);
+                }
+            };
+            document.addEventListener('touchend', end);
+            document.addEventListener('touchcancel', end);
+
+            // A long press must not open the browser's menu or count as a click.
+            document.addEventListener('contextmenu', (e) => {
+                if (touchCard || draggedActivity) e.preventDefault();
+            });
+            // Only the stray tap on a card right after a drop is ignored; buttons keep working.
+            document.addEventListener('click', (e) => {
+                if (Date.now() < suppressClickUntil && e.target.closest && e.target.closest('.activity-card')) {
+                    suppressClickUntil = 0;
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+            }, true);
+        }
+
+        // Move a card to a sprint and layer, before another card (or at the end).
+        function moveActivity(activityId, newSprintIndex, newLayer, beforeId = null) {
             const activity = allActivities[activityId];
             if (!activity) return;
+
+            const before = JSON.stringify(data.sprints.map(sp => [sp.artActivities.map(a => a.id), sp.teamActivities.map(a => a.id)]));
 
             data.sprints.forEach(sprint => {
                 sprint.artActivities = sprint.artActivities.filter(a => a.id !== activityId);
@@ -2450,9 +2663,16 @@
                 data.sprints[newSprintIndex].artActivities :
                 data.sprints[newSprintIndex].teamActivities;
 
-            targetArray.push(activity);
+            const index = beforeId ? targetArray.findIndex(a => a.id === beforeId) : -1;
+            if (index >= 0) {
+                targetArray.splice(index, 0, activity);
+            } else {
+                targetArray.push(activity);
+            }
+
+            const after = JSON.stringify(data.sprints.map(sp => [sp.artActivities.map(a => a.id), sp.teamActivities.map(a => a.id)]));
             renderTimeline();
-            planChanged();
+            if (before !== after) planChanged();
         }
 
         function selectActivity(activityId) {
@@ -2515,8 +2735,8 @@
                 usedBy: []
             }, true);
 
-            modal.classList.add('show');
-            document.getElementById('activity-title').focus();
+            openDialog(modal, document.getElementById('activity-title'));
+            watchFormErrors();
         }
 
         function openEditModal(activity) {
@@ -2528,25 +2748,42 @@
             editingActivityId = activity.id;
             modalBody.innerHTML = createActivityForm(activity, false);
 
-            modal.classList.add('show');
-            document.getElementById('activity-title').focus();
+            openDialog(modal, document.getElementById('activity-title'));
+            watchFormErrors();
+        }
+
+        function watchFormErrors() {
+            const body = document.getElementById('modalBody');
+            body.oninput = body.onchange = (e) => {
+                const t = e.target;
+                if (t.id === 'activity-title' && t.value.trim()) setFieldError('title', '', t);
+                if (t.id === 'activity-description' && t.value.trim()) setFieldError('description', '', t);
+                if (t.classList.contains('role-checkbox') && document.querySelector('.role-checkbox:checked')) {
+                    setFieldError('roles', '', document.getElementById('role-selector'));
+                }
+                if (t.classList.contains('outcome-input') && t.value.trim()) {
+                    setFieldError('outcomes', '', document.querySelector('.outcome-input'));
+                }
+            };
         }
 
         function createActivityForm(activity, isNew) {
             let html = `
                 <div class="form-group">
-                    <label>Activity Title</label>
-                    <input type="text" id="activity-title" value="${escapeHtml(activity.title)}" placeholder="Enter activity title">
+                    <label for="activity-title">Activity Title</label>
+                    <input type="text" id="activity-title" value="${escapeHtml(activity.title)}" placeholder="Enter activity title" aria-describedby="error-title">
+                    <p class="field-error" id="error-title" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="activity-description" placeholder="Describe the activity and its purpose">${escapeHtml(activity.description)}</textarea>
+                    <label for="activity-description">Description</label>
+                    <textarea id="activity-description" placeholder="Describe the activity and its purpose" aria-describedby="error-description">${escapeHtml(activity.description)}</textarea>
+                    <p class="field-error" id="error-description" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label>Roles</label>
-                    <div class="role-selector">
+                    <label id="roles-label">Roles</label>
+                    <div class="role-selector" id="role-selector" role="group" aria-labelledby="roles-label" aria-describedby="error-roles">
             `;
 
             ROLES.forEach(role => {
@@ -2559,6 +2796,7 @@
 
             html += `
                     </div>
+                    <p class="field-error" id="error-roles" hidden></p>
                 </div>
 
                 <div class="form-group">
@@ -2577,6 +2815,7 @@
 
             html += `
                     </div>
+                    <p class="field-error" id="error-outcomes" hidden></p>
                     <button class="btn-small btn-add" onclick="addOutcome()">+ Add outcome</button>
                 </div>
             `;
@@ -2713,26 +2952,39 @@
         }
 
         // Read and check the activity form. Returns null if something is missing.
+        // Show or clear the message under one form field.
+        function setFieldError(name, message, field) {
+            const error = document.getElementById(`error-${name}`);
+            error.textContent = message || '';
+            error.hidden = !message;
+            if (field) field.setAttribute('aria-invalid', message ? 'true' : 'false');
+        }
+
+        // Read and check the activity form. Shows problems under the fields
+        // and returns null if something is missing.
         function readActivityForm() {
-            const title = document.getElementById('activity-title').value.trim();
-            const description = document.getElementById('activity-description').value.trim();
-
-            if (!title || !description) {
-                alert('Please fill in title and description');
-                return null;
-            }
-
+            const titleField = document.getElementById('activity-title');
+            const descriptionField = document.getElementById('activity-description');
+            const roleGroup = document.getElementById('role-selector');
+            const title = titleField.value.trim();
+            const description = descriptionField.value.trim();
             const roles = Array.from(document.querySelectorAll('.role-checkbox:checked')).map(cb => cb.value);
-            if (roles.length === 0) {
-                alert('Please select at least one role');
-                return null;
-            }
+            const outcomeInputs = Array.from(document.querySelectorAll('.outcome-input'));
+            const outcomes = outcomeInputs.map(input => input.value.trim()).filter(val => val !== '');
 
-            const outcomes = Array.from(document.querySelectorAll('.outcome-input'))
-                .map(input => input.value.trim())
-                .filter(val => val !== '');
-            if (outcomes.length === 0) {
-                alert('Please add at least one outcome');
+            const problems = [
+                ['title', !title && 'Give the activity a title.', titleField],
+                ['description', !description && 'Add a short description.', descriptionField],
+                ['roles', roles.length === 0 && 'Choose at least one role.', roleGroup],
+                ['outcomes', outcomes.length === 0 && 'Add at least one outcome.', outcomeInputs[0]]
+            ];
+            let firstInvalid = null;
+            problems.forEach(([name, message, field]) => {
+                setFieldError(name, message, field);
+                if (message && !firstInvalid) firstInvalid = name === 'roles' ? roleGroup.querySelector('input') : field;
+            });
+            if (firstInvalid) {
+                firstInvalid.focus();
                 return null;
             }
 
@@ -2750,7 +3002,6 @@
             };
         }
 
-        // Set an activity's links and keep the other side of each link in step.
         function setLinks(activity, newDependencies, newUsedBy) {
             const id = activity.id;
             const clean = list => [...new Set(list)].filter(x => x !== id && allActivities[x]);
@@ -2873,13 +3124,53 @@
             });
         }
 
+        // Remember what had focus before a dialog opened, so it can get it back.
+        // Cards are redrawn after a save, so a card is remembered by its id.
+        let returnFocus = null;
+
+        function openDialog(modal, firstField) {
+            const active = document.activeElement;
+            const card = active && active.closest ? active.closest('.activity-card') : null;
+            returnFocus = card ? { cardId: card.dataset.id } : { element: active };
+            modal.classList.add('show');
+            if (firstField) firstField.focus();
+        }
+
+        function restoreFocus() {
+            const target = returnFocus;
+            returnFocus = null;
+            if (!target) return;
+            const el = target.cardId ? cardElement(target.cardId) : target.element;
+            if (el && document.contains(el) && el.offsetParent !== null) el.focus({ preventScroll: true });
+        }
+
+        // Keep Tab inside the open dialog.
+        function trapFocus(e, modal) {
+            const focusable = [...modal.querySelectorAll(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )].filter(el => !el.disabled && el.offsetParent !== null);
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (!modal.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            } else if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+
         function closeModal() {
             document.getElementById('activityModal').classList.remove('show');
             editingActivityId = null;
             clearSelection();
+            restoreFocus();
         }
 
-        // Short codes like S2·A3 (sprint 2, ART layer, 3rd card) for the matrix.
         function activityCodes() {
             const codes = {};
             data.sprints.forEach((sprint, i) => {
@@ -2940,14 +3231,14 @@
                 const target = e.target.closest('[data-jump]');
                 if (target) jumpToActivity(target.dataset.jump);
             };
-            modal.classList.add('show');
+            openDialog(modal, modal.querySelector('.modal-close'));
         }
 
         // Close the matrix, make the card visible, select it and scroll to it.
         function jumpToActivity(id) {
             const activity = allActivities[id];
             if (!activity) return;
-            closeMatrixModal();
+            closeMatrixModal(true);
 
             const lane = data.sprints.some(sp => sp.artActivities.some(a => a.id === id)) ? 'art' : 'team';
             if (collapsedLanes[lane]) {
@@ -2969,8 +3260,13 @@
             }
         }
 
-        function closeMatrixModal() {
+        function closeMatrixModal(keepFocus) {
             document.getElementById('matrixModal').classList.remove('show');
+            if (keepFocus) {
+                returnFocus = null;
+            } else {
+                restoreFocus();
+            }
         }
 
         let selectedRoles = new Set();
@@ -3007,6 +3303,30 @@
         }
 
 
+
+        // Start an empty plan with the same sprints. Can be undone.
+        function newPlan() {
+            const previous = JSON.stringify(data.sprints);
+            data.sprints = data.sprints.map(sprint => ({
+                name: sprint.name,
+                subtitle: sprint.subtitle,
+                artActivities: [],
+                teamActivities: []
+            }));
+            collectAllActivities();
+            clearSelection();
+            renderTimeline();
+            planChanged('Started a new, empty plan', {
+                actionLabel: 'Undo',
+                duration: 8000,
+                onAction: () => {
+                    data.sprints = JSON.parse(previous);
+                    collectAllActivities();
+                    renderTimeline();
+                    planChanged('Previous plan restored');
+                }
+            });
+        }
 
         function saveToFile() {
             const dataToSave = {
@@ -3087,7 +3407,7 @@
                     const loadedData = JSON.parse(e.target.result);
                     
                     if (!loadedData.sprints || !Array.isArray(loadedData.sprints)) {
-                        alert('Invalid file format: Missing or invalid sprints data');
+                        showToast(`Couldn't load ${file.name}: it isn't a PI Preparation Plan file (no sprints found).`, { tone: 'warning', duration: 7000 });
                         return;
                     }
 
@@ -3099,7 +3419,7 @@
                     );
 
                     if (!isValid) {
-                        alert('Invalid file format: Sprint data is incomplete');
+                        showToast(`Couldn't load ${file.name}: some sprints are missing their name or activity lists.`, { tone: 'warning', duration: 7000 });
                         return;
                     }
 
@@ -3134,7 +3454,7 @@
                         });
                     }
                 } catch (error) {
-                    alert(`Error loading file: ${error.message}\n\nPlease ensure the file is a valid PI Preparation Plan JSON file.`);
+                    showToast(`Couldn't load ${file.name}: it isn't valid JSON (${error.message}).`, { tone: 'warning', duration: 7000 });
                     console.error('Load error:', error);
                 }
             };
