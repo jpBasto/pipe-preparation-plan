@@ -1,0 +1,212 @@
+"""Browser tests for the PI Preparation Plan page.
+
+Run with:  pytest tests
+"""
+import json
+
+from conftest import EMPTY_FILE, SAMPLE_FILE
+
+
+# ---------- Data ----------
+
+def test_sample_loads(app):
+    assert app.activity_count() == 42
+    assert app.page.locator(".activity-card").count() == 42
+
+
+def test_builtin_sample_matches_json_file(app):
+    builtin = app.js("JSON.stringify(data.sprints)")
+    on_disk = json.loads(SAMPLE_FILE.read_text())["sprints"]
+    assert json.loads(builtin) == on_disk
+
+
+def test_every_link_is_two_way(app):
+    one_way = app.js(
+        """() => {
+            const bad = [];
+            for (const a of Object.values(allActivities)) {
+                a.dependencies.forEach(d => { if (!allActivities[d].usedBy.includes(a.id)) bad.push(a.id + '->' + d); });
+                a.usedBy.forEach(u => { if (!allActivities[u].dependencies.includes(a.id)) bad.push(u + '->' + a.id); });
+            }
+            return bad;
+        }"""
+    )
+    assert one_way == []
+
+
+def test_one_way_links_are_repaired_on_load(app, write_plan):
+    plan = {"sprints": [{"name": "S1", "subtitle": "x", "teamActivities": [], "artActivities": [
+        {"id": "a", "roles": ["PM"], "title": "A", "description": "d", "outcomes": ["o"], "dependencies": ["b"], "usedBy": []},
+        {"id": "b", "roles": ["PM"], "title": "B", "description": "d", "outcomes": ["o"], "dependencies": [], "usedBy": []},
+    ]}]}
+    app.load_file(write_plan(plan))
+    assert app.js("allActivities['b'].usedBy") == ["a"]
+
+
+# ---------- Bug fixes ----------
+
+def test_role_filter_survives_redraw(app):
+    app.page.click('[data-role="PM"]')
+    hidden = app.page.locator(".activity-card.hidden").count()
+    assert hidden > 0
+    app.js("moveActivity('s1-sm-1', 2, 'team')")
+    assert app.page.locator(".activity-card.hidden").count() == hidden
+
+
+def test_activity_is_not_offered_as_its_own_dependency(app):
+    app.js("openEditModal(allActivities['s3-pm-1'])")
+    values = app.js("[...document.querySelectorAll('.dependency-select option')].map(o => o.value)")
+    assert "s3-pm-1" not in values
+
+
+def test_hostile_file_is_shown_as_text(app, write_plan):
+    plan = {"sprints": [{
+        "name": "S1<img src=x onerror=window.__pwned=1>", "subtitle": "x", "teamActivities": [],
+        "artActivities": [{
+            "id": 'a"]1', "roles": ["PM"], "title": 'Review "Q3" <b>scope</b>',
+            "description": "d<script>window.__pwned=2</script>", "outcomes": ['o "1"'],
+            "dependencies": ["missing"], "usedBy": [],
+        }],
+    }]}
+    app.load_file(write_plan(plan))
+    app.js("""openEditModal(allActivities['a"]1'])""")
+    assert app.page.input_value("#activity-title") == 'Review "Q3" <b>scope</b>'
+    app.js("closeModal(); showDependencyMatrix()")
+    assert app.js("window.__pwned || 0") == 0
+    assert app.js("""allActivities['a"]1'].dependencies""") == []
+
+
+# ---------- Saving ----------
+
+def test_changes_survive_reload(app):
+    app.js("deleteActivity('s1-bo-1')")
+    app.reload()
+    assert app.activity_count() == 41
+    assert app.page.is_visible("#fileStatus")
+
+
+def test_delete_can_be_undone(app):
+    app.js("openEditModal(allActivities['s4-arch-1'])")
+    app.page.click(".delete-section .btn-danger")
+    assert app.activity_count() == 41
+    app.page.click("#toastAction")
+    assert app.activity_count() == 42
+    assert "s4-arch-1" in app.js("allActivities['s3-arch-1'].usedBy")
+
+
+def test_save_to_file_downloads_plan_and_clears_status(app):
+    app.js("deleteActivity('s1-bo-1')")
+    with app.page.expect_download() as download:
+        app.page.click("#saveFileButton")
+    saved = json.loads(open(download.value.path()).read())
+    total = sum(len(s["artActivities"]) + len(s["teamActivities"]) for s in saved["sprints"])
+    assert total == 41
+    assert not app.page.is_visible("#fileStatus")
+
+
+def test_discard_returns_to_last_saved_file(app):
+    app.js("deleteActivity('s1-bo-1')")
+    with app.page.expect_download():
+        app.page.click("#saveFileButton")
+    app.js("deleteActivity('s3-pm-1')")
+    app.reload()
+    app.page.click("#discardButton")
+    assert app.activity_count() == 41
+    assert app.js("!!allActivities['s3-pm-1'] && !allActivities['s1-bo-1']")
+    app.page.click("#toastAction")  # undo the discard
+    assert app.activity_count() == 40
+
+
+def test_load_file_can_be_undone(app):
+    app.load_file(str(EMPTY_FILE))
+    assert app.activity_count() == 0
+    app.page.click("#toastAction")
+    assert app.activity_count() == 42
+
+
+def test_blocked_storage_warns(blocked_storage_app):
+    app = blocked_storage_app
+    app.js("moveActivity('s1-sm-1', 1, 'team')")
+    assert "Not saved" in app.page.inner_text("#toastMessage")
+    warns = app.js(
+        "(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()"
+    )
+    assert warns is True
+
+
+# ---------- Editing ----------
+
+def test_create_activity_with_links(app):
+    app.js("openNewActivityModal()")
+    app.page.fill("#activity-title", "New thing")
+    app.page.fill("#activity-description", "desc")
+    app.page.click("label[for=role-PM]")
+    app.page.fill(".outcome-input", "out")
+    app.page.click("text=+ Add activity it needs")
+    app.page.select_option(".dependency-select", "s1-bo-1")
+    app.page.click("text=Create activity")
+    new_id = app.js("Object.keys(allActivities).find(k => allActivities[k].title === 'New thing')")
+    assert app.js(f"allActivities['{new_id}'].dependencies") == ["s1-bo-1"]
+    assert new_id in app.js("allActivities['s1-bo-1'].usedBy")
+
+
+def test_dependency_dropdown_is_grouped_by_sprint(app):
+    app.js("openEditModal(allActivities['s3-pm-1'])")
+    labels = app.js("[...document.querySelector('.dependency-select').querySelectorAll('optgroup')].map(g => g.label)")
+    assert labels[0] == "Sprint 1 · ART layer"
+    assert len(labels) == 12
+
+
+# ---------- Finding things ----------
+
+def test_search_highlights_matches(app):
+    app.page.keyboard.press("/")
+    app.page.keyboard.type("risk")
+    assert app.page.inner_text("#searchCount") == "5 of 42"
+    assert app.page.locator(".search-hit").count() == 5
+    app.page.keyboard.press("Escape")
+    assert app.page.input_value("#searchInput") == ""
+    assert app.page.locator(".search-dim").count() == 0
+
+
+def test_keyboard_selection_and_legend(app):
+    app.card("s2-pm-1").focus()
+    app.page.keyboard.press("Enter")
+    assert app.js("selectedActivity") == "s2-pm-1"
+    assert app.page.is_visible("#selectionBar")
+    assert app.page.locator(".dependency-source").count() > 0
+    app.page.keyboard.press("Escape")
+    assert app.js("selectedActivity") is None
+    assert not app.page.is_visible("#selectionBar")
+
+
+def test_matrix_jump_reveals_hidden_card(app):
+    app.page.click('[data-role="BO"]')
+    app.page.click(".swimlane-header >> nth=1")  # fold the Team layer
+    app.js("showDependencyMatrix()")
+    app.page.click('tr[data-jump="s4-tl-1"] td >> nth=3')
+    assert app.js("selectedActivity") == "s4-tl-1"
+    assert not app.page.is_visible("#matrixModal")
+    assert app.card("s4-tl-1").is_visible()
+
+
+# ---------- View ----------
+
+def test_lane_stays_folded_after_edit(app):
+    app.page.click(".swimlane-header >> nth=0")
+    app.js("moveActivity('s1-sm-1', 1, 'team')")
+    assert app.js("document.querySelectorAll('.swimlane')[0].classList.contains('collapsed')")
+
+
+def test_dark_mode_is_remembered(app):
+    app.page.click("#themeToggle")
+    app.reload()
+    assert app.js("document.documentElement.dataset.theme") == "dark"
+
+
+def test_print_uses_light_theme(app):
+    app.page.click("#themeToggle")
+    app.js("window.dispatchEvent(new Event('beforeprint'))")
+    assert app.js("document.documentElement.dataset.theme") is None
+    app.js("window.dispatchEvent(new Event('afterprint'))")
+    assert app.js("document.documentElement.dataset.theme") == "dark"
