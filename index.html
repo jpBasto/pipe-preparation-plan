@@ -220,12 +220,33 @@
             display: inline-flex;
         }
 
-        .file-status::before {
+        .file-status-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .file-status-text::before {
             content: "";
             width: 7px;
             height: 7px;
             border-radius: 50%;
             background: #d97706;
+        }
+
+        .link-button {
+            padding: 2px 4px;
+            border: none;
+            background: none;
+            color: var(--accent);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .link-button:hover {
+            text-decoration: underline;
         }
 
         .search-box {
@@ -1422,7 +1443,10 @@
                 <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Load from file</button>
                 <button class="btn btn-primary" onclick="window.print()" title="Print the board or save it as PDF">Print</button>
                 <input type="file" id="fileInput" class="file-input" accept=".json" onchange="loadFromFile(event)">
-                <span class="file-status" id="fileStatus" title="Your changes are kept in this browser, but not yet in a file you can share">Not saved to a file</span>
+                <span class="file-status" id="fileStatus">
+                    <span class="file-status-text" title="Your changes are kept in this browser, but not yet in a file you can share">Not saved to a file</span>
+                    <button type="button" class="link-button" id="discardButton" onclick="discardChanges()">Discard changes</button>
+                </span>
             </div>
             <div class="control-section">
                 <button class="btn btn-accent" onclick="openNewActivityModal()">New activity</button>
@@ -1982,7 +2006,12 @@
 
         function init() {
             updateThemeToggle();
+            const builtInPlan = JSON.stringify(data.sprints);
             const restored = loadStoredPlan();
+            if (!restored || !baseline) {
+                baseline = { sprints: restored ? builtInPlan : JSON.stringify(data.sprints), label: 'the built-in sample plan' };
+                persistBaseline();
+            }
             collectAllActivities();
             renderTimeline();
             setupDragAndDrop();
@@ -2016,6 +2045,45 @@
         const STORAGE_KEY = 'pi-plan';
         let storageOk = true;
         let unsavedToFile = false;
+
+        // The last version saved to or loaded from a file. "Discard changes" goes back to it.
+        const BASELINE_KEY = 'pi-plan-baseline';
+        let baseline = null;
+
+        function persistBaseline() {
+            try {
+                localStorage.setItem(BASELINE_KEY, JSON.stringify(baseline));
+            } catch (e) {}
+        }
+
+        function setBaseline(label) {
+            baseline = { sprints: JSON.stringify(data.sprints), label };
+            persistBaseline();
+        }
+
+        function discardChanges() {
+            if (!baseline || !unsavedToFile) return;
+            const current = JSON.stringify(data.sprints);
+            const label = baseline.label;
+
+            data.sprints = normalizeSprints(JSON.parse(baseline.sprints));
+            collectAllActivities();
+            renderTimeline();
+            unsavedToFile = false;
+            persistPlan();
+            updateSaveState();
+
+            showToast(`Changes discarded. Back to ${label}.`, {
+                actionLabel: 'Undo',
+                duration: 8000,
+                onAction: () => {
+                    data.sprints = JSON.parse(current);
+                    collectAllActivities();
+                    renderTimeline();
+                    planChanged('Changes restored');
+                }
+            });
+        }
         let toastTimer = null;
 
         function persistPlan() {
@@ -2041,6 +2109,10 @@
                 if (!stored || !Array.isArray(stored.sprints)) return false;
                 data.sprints = normalizeSprints(stored.sprints);
                 unsavedToFile = !!stored.unsavedToFile;
+                try {
+                    const savedBaseline = JSON.parse(localStorage.getItem(BASELINE_KEY));
+                    if (savedBaseline && typeof savedBaseline.sprints === 'string') baseline = savedBaseline;
+                } catch (e) {}
                 return true;
             } catch (e) {
                 return false;
@@ -2064,6 +2136,9 @@
 
         function updateSaveState() {
             document.getElementById('fileStatus').classList.toggle('show', unsavedToFile);
+            if (baseline) {
+                document.getElementById('discardButton').title = `Throw away changes and go back to ${baseline.label}`;
+            }
         }
 
         function showToast(message, options = {}) {
@@ -2952,6 +3027,8 @@
             URL.revokeObjectURL(url);
 
             unsavedToFile = false;
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            setBaseline(`the version saved to file at ${time}`);
             persistPlan();
             updateSaveState();
             showToast('Saved to file');
@@ -3014,7 +3091,7 @@
                         return;
                     }
 
-                    const previous = { sprints: JSON.stringify(data.sprints), unsavedToFile };
+                    const previous = { sprints: JSON.stringify(data.sprints), unsavedToFile, baseline };
                     {
                         data.sprints = normalizeSprints(loadedData.sprints);
                         collectAllActivities();
@@ -3024,6 +3101,7 @@
                         renderTimeline();
 
                         unsavedToFile = false;
+                        setBaseline(file.name);
                         persistPlan();
                         updateSaveState();
                         const count = Object.keys(allActivities).length;
@@ -3035,6 +3113,8 @@
                                 collectAllActivities();
                                 renderTimeline();
                                 unsavedToFile = previous.unsavedToFile;
+                                baseline = previous.baseline;
+                                persistBaseline();
                                 persistPlan();
                                 updateSaveState();
                                 showToast('Previous plan restored');
