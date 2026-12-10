@@ -188,6 +188,34 @@
             border-color: var(--text);
         }
 
+        /* Role filter pills: same palette as the card badges */
+        .controls .role-filter {
+            font-weight: 600;
+            background: var(--role-bg);
+            color: var(--role-fg);
+            border-color: var(--role-border);
+        }
+
+        .controls .role-filter:hover {
+            color: var(--role-fg);
+            border-color: var(--role-fg);
+        }
+
+        .controls .role-filter.active {
+            background: var(--role-fg);
+            color: #fff;
+            border-color: var(--role-fg);
+        }
+
+        .filter-BO         { --role-bg: #fdecea; --role-fg: #a1281c; --role-border: #f6d3cf; }
+        .filter-PO         { --role-bg: #fdf1e6; --role-fg: #9a4a0c; --role-border: #f5dcc4; }
+        .filter-PM         { --role-bg: #e9f1fd; --role-fg: #1d4f9c; --role-border: #cfdff7; }
+        .filter-Architect  { --role-bg: #f2ecfb; --role-fg: #5b3497; --role-border: #e0d3f3; }
+        .filter-RTE        { --role-bg: #e6f5f2; --role-fg: #0f6656; --role-border: #c9e8e1; }
+        .filter-SM         { --role-bg: #fbf4e0; --role-fg: #7d5a06; --role-border: #f0e2b6; }
+        .filter-TechLead   { --role-bg: #eef0f3; --role-fg: #3a4452; --role-border: #dbdfe5; }
+        .filter-Developers { --role-bg: #e8f4ee; --role-fg: #1f6b45; --role-border: #cbe5d7; }
+
         .legend {
             display: none;
         }
@@ -396,7 +424,8 @@
 
         .activity-card.selected {
             border-color: var(--accent);
-            box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-md);
+            box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px rgba(47, 91, 211, 0.15), var(--shadow-md);
+            z-index: 5;
         }
 
         .activity-card.dependency-source {
@@ -930,14 +959,14 @@
             <div class="control-section filter-group">
                 <span class="filter-label">Roles</span>
                 <button class="btn btn-secondary active" onclick="filterRole('all')">All</button>
-                <button class="btn btn-secondary" onclick="filterRole('BO')">BO</button>
-                <button class="btn btn-secondary" onclick="filterRole('PO')">PO</button>
-                <button class="btn btn-secondary" onclick="filterRole('PM')">PM</button>
-                <button class="btn btn-secondary" onclick="filterRole('Architect')">Architect</button>
-                <button class="btn btn-secondary" onclick="filterRole('RTE')">RTE</button>
-                <button class="btn btn-secondary" onclick="filterRole('SM')">SM</button>
-                <button class="btn btn-secondary" onclick="filterRole('TechLead')">Tech Lead</button>
-                <button class="btn btn-secondary" onclick="filterRole('Developers')">Developers</button>
+                <button class="btn btn-secondary role-filter filter-BO" onclick="filterRole('BO')">BO</button>
+                <button class="btn btn-secondary role-filter filter-PO" onclick="filterRole('PO')">PO</button>
+                <button class="btn btn-secondary role-filter filter-PM" onclick="filterRole('PM')">PM</button>
+                <button class="btn btn-secondary role-filter filter-Architect" onclick="filterRole('Architect')">Architect</button>
+                <button class="btn btn-secondary role-filter filter-RTE" onclick="filterRole('RTE')">RTE</button>
+                <button class="btn btn-secondary role-filter filter-SM" onclick="filterRole('SM')">SM</button>
+                <button class="btn btn-secondary role-filter filter-TechLead" onclick="filterRole('TechLead')">Tech Lead</button>
+                <button class="btn btn-secondary role-filter filter-Developers" onclick="filterRole('Developers')">Developers</button>
             </div>
         </div>
         
