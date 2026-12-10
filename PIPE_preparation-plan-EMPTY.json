@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "exportDate": "2025-11-07T03:04:53.017Z",
+  "sprints": [
+    {
+      "name": "Sprint 1",
+      "subtitle": "Foundation & Vision",
+      "artActivities": [],
+      "teamActivities": []
+    },
+    {
+      "name": "Sprint 2",
+      "subtitle": "Alignment & Refinement",
+      "artActivities": [],
+      "teamActivities": []
+    },
+    {
+      "name": "Sprint 3",
+      "subtitle": "Deep Refinement",
+      "artActivities": [],
+      "teamActivities": []
+    },
+    {
+      "name": "Sprint 4",
+      "subtitle": "Capacity Planning",
+      "artActivities": [],
+      "teamActivities": []
+    },
+    {
+      "name": "Sprint 5",
+      "subtitle": "Final Preparations",
+      "artActivities": [],
+      "teamActivities": []
+    },
+    {
+      "name": "Sprint 6",
+      "subtitle": "Final Readiness",
+      "artActivities": [],
+      "teamActivities": []
+    }
+  ]
+}

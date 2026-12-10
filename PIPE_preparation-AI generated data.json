@@ -1,0 +1,1027 @@
+{
+  "version": "1.0",
+  "exportDate": "2025-11-11T11:07:08.829Z",
+  "sprints": [
+    {
+      "name": "Sprint 1",
+      "subtitle": "Foundation & Vision",
+      "artActivities": [
+        {
+          "id": "s1-bo-1",
+          "roles": [
+            "BO"
+          ],
+          "title": "Define strategic objectives",
+          "description": "Align with portfolio vision and define PI objectives based on strategic themes and business outcomes",
+          "outcomes": [
+            "Draft 3-5 strategic themes documented",
+            "Business priorities ranked by value"
+          ],
+          "dependencies": [],
+          "usedBy": [
+            "s1-pm-1",
+            "s2-bo-1"
+          ]
+        },
+        {
+          "id": "s1-pm-1",
+          "roles": [
+            "PM",
+            "PO"
+          ],
+          "title": "Stakeholder interviews & feature gathering",
+          "description": "Conduct structured interviews with key stakeholders to gather and validate feature requests aligned with strategic themes",
+          "outcomes": [
+            "Initial feature backlog (10-15 features)",
+            "Stakeholder feedback documented",
+            "Business value estimates captured"
+          ],
+          "dependencies": [
+            "s1-bo-1"
+          ],
+          "usedBy": [
+            "s2-pm-1",
+            "s1-arch-1"
+          ]
+        },
+        {
+          "id": "s1-arch-1",
+          "roles": [
+            "Architect"
+          ],
+          "title": "Architecture constraints review",
+          "description": "Review current architecture state, identify constraints, and assess runway sufficiency for anticipated features",
+          "outcomes": [
+            "Architecture runway assessment",
+            "Technical constraints documented",
+            "Architectural debt inventory"
+          ],
+          "dependencies": [
+            "s1-pm-1",
+            "s1-tl-1"
+          ],
+          "usedBy": [
+            "s2-arch-1",
+            "s2-tl-1"
+          ]
+        },
+        {
+          "id": "s1-rte-1",
+          "roles": [
+            "RTE"
+          ],
+          "title": "PI Planning logistics setup",
+          "description": "Schedule PI Planning event, secure resources, and establish logistics to ensure smooth facilitation",
+          "outcomes": [
+            "PI Planning date confirmed",
+            "Venue/platform booked",
+            "Save-the-dates sent to all participants",
+            "Logistics checklist created"
+          ],
+          "dependencies": [],
+          "usedBy": [
+            "s5-rte-1"
+          ]
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s1-sm-1",
+          "roles": [
+            "SM"
+          ],
+          "title": "Team velocity & capacity review",
+          "description": "Analyze current PI metrics, team velocity trends, and establish realistic capacity baseline for planning",
+          "outcomes": [
+            "Team capacity baseline documented",
+            "Velocity trends analyzed",
+            "Historical performance metrics compiled"
+          ],
+          "dependencies": [],
+          "usedBy": [
+            "s4-sm-1",
+            "s2-tl-1",
+            "s2-pm-1"
+          ]
+        },
+        {
+          "id": "s1-tl-1",
+          "roles": [
+            "TechLead",
+            "Developers"
+          ],
+          "title": "Technical debt identification",
+          "description": "Identify, document, and prioritize technical debt items that should be addressed in next PI",
+          "outcomes": [
+            "Technical debt backlog prioritized",
+            "Effort estimates for debt items",
+            "Impact assessment completed"
+          ],
+          "dependencies": [],
+          "usedBy": [
+            "s1-arch-1",
+            "s2-tl-1"
+          ]
+        },
+        {
+          "id": "s1-dev-1",
+          "roles": [
+            "Developers",
+            "SM",
+            "TechLead"
+          ],
+          "title": "Process improvement retrospective",
+          "description": "Conduct focused retrospective on current PI to identify improvements for smoother next PI execution",
+          "outcomes": [
+            "Team commitments for improvements",
+            "Action items identified and assigned",
+            "Process pain points documented"
+          ],
+          "dependencies": [],
+          "usedBy": [
+            "s2-sm-1",
+            "s5-sm-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprint 2",
+      "subtitle": "Alignment & Refinement",
+      "artActivities": [
+        {
+          "id": "s2-bo-1",
+          "roles": [
+            "BO",
+            "PM"
+          ],
+          "title": "Feature prioritization workshop",
+          "description": "Collaborate with PM to review, validate, and approve feature prioritization aligned with business outcomes",
+          "outcomes": [
+            "Top 10 features confirmed with business value",
+            "Feature prioritization rationale documented"
+          ],
+          "dependencies": [
+            "s1-pm-1",
+            "s1-bo-1"
+          ],
+          "usedBy": [
+            "s2-pm-1",
+            "s3-pm-1",
+            "s3-bo-1"
+          ]
+        },
+        {
+          "id": "s2-pm-1",
+          "roles": [
+            "PM",
+            "PO",
+            "RTE"
+          ],
+          "title": "Pre-PI Planning sync meeting",
+          "description": "Conduct initial Pre-PI Planning with all POs to map features to teams and identify cross-team dependencies",
+          "outcomes": [
+            "Feature-to-team mapping (draft)",
+            "Initial dependency identification",
+            "Team capacity considerations documented"
+          ],
+          "dependencies": [
+            "s2-bo-1",
+            "s1-sm-1"
+          ],
+          "usedBy": [
+            "s2-rte-1",
+            "s2-sm-1",
+            "s2-arch-1",
+            "s3-pm-1"
+          ]
+        },
+        {
+          "id": "s2-arch-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Architecture sync & enabler definition",
+          "description": "Host architecture sync with developers to discuss technical direction and define architectural enablers",
+          "outcomes": [
+            "Architectural enablers defined with acceptance criteria",
+            "Technical approach guidance documented",
+            "Architecture runway gaps identified"
+          ],
+          "dependencies": [
+            "s2-pm-1",
+            "s1-arch-1"
+          ],
+          "usedBy": [
+            "s2-tl-1",
+            "s3-arch-1",
+            "s3-pm-1"
+          ]
+        },
+        {
+          "id": "s2-rte-1",
+          "roles": [
+            "RTE",
+            "PM",
+            "SM"
+          ],
+          "title": "ART Sync - Dependency mapping",
+          "description": "Facilitate ART Sync to review feature priorities and create initial dependency matrix across teams",
+          "outcomes": [
+            "Dependency matrix (initial) created",
+            "Cross-team dependencies documented",
+            "External dependencies flagged"
+          ],
+          "dependencies": [
+            "s2-pm-1",
+            "s2-bo-1"
+          ],
+          "usedBy": [
+            "s3-rte-1",
+            "s3-pm-1",
+            "s5-tl-1"
+          ]
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s2-sm-1",
+          "roles": [
+            "SM",
+            "PO"
+          ],
+          "title": "Team feature orientation workshop",
+          "description": "Facilitate workshop to orient team on anticipated features, gather questions, and surface concerns early",
+          "outcomes": [
+            "Team questions/concerns documented",
+            "Initial feature understanding confirmed",
+            "Knowledge gaps identified"
+          ],
+          "dependencies": [
+            "s2-pm-1",
+            "s1-dev-1"
+          ],
+          "usedBy": [
+            "s3-pm-1",
+            "s2-tl-1",
+            "s3-sm-1"
+          ]
+        },
+        {
+          "id": "s2-tl-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Enabler breakdown & estimation",
+          "description": "Break down architectural enablers into team-level technical stories with effort estimates",
+          "outcomes": [
+            "Technical stories estimated",
+            "Enabler implementation approach defined",
+            "Technical risks identified"
+          ],
+          "dependencies": [
+            "s2-arch-1",
+            "s1-tl-1",
+            "s1-sm-1"
+          ],
+          "usedBy": [
+            "s3-dev-1",
+            "s3-sm-1",
+            "s4-tl-1"
+          ]
+        },
+        {
+          "id": "s2-dev-1",
+          "roles": [
+            "Developers",
+            "Architect"
+          ],
+          "title": "Technical research spikes",
+          "description": "Conduct research spikes for unfamiliar technology, frameworks, or approaches needed for next PI",
+          "outcomes": [
+            "Spike findings documented",
+            "Risk areas identified",
+            "Proof-of-concept results shared"
+          ],
+          "dependencies": [
+            "s2-sm-1",
+            "s2-tl-1"
+          ],
+          "usedBy": [
+            "s3-tl-1",
+            "s4-rte-1",
+            "s3-dev-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprint 3",
+      "subtitle": "Deep Refinement",
+      "artActivities": [
+        {
+          "id": "s3-bo-1",
+          "roles": [
+            "BO",
+            "PM",
+            "PO"
+          ],
+          "title": "Feature refinement sessions",
+          "description": "Participate in detailed feature refinement to clarify acceptance criteria and business context",
+          "outcomes": [
+            "Acceptance criteria clarified for top 7 features",
+            "Business context documented",
+            "Success metrics defined"
+          ],
+          "dependencies": [
+            "s2-bo-1",
+            "s2-pm-1"
+          ],
+          "usedBy": [
+            "s3-pm-1",
+            "s3-sm-1",
+            "s4-bo-1"
+          ]
+        },
+        {
+          "id": "s3-pm-1",
+          "roles": [
+            "PM",
+            "PO",
+            "Architect"
+          ],
+          "title": "Feature breakdown workshops",
+          "description": "Conduct workshops with teams to break features into capabilities and define NFRs",
+          "outcomes": [
+            "Features broken into capabilities",
+            "NFRs (Non-Functional Requirements) defined",
+            "Feature acceptance criteria detailed"
+          ],
+          "dependencies": [
+            "s3-bo-1",
+            "s2-sm-1",
+            "s2-arch-1"
+          ],
+          "usedBy": [
+            "s3-sm-1",
+            "s3-tl-1",
+            "s4-pm-1"
+          ]
+        },
+        {
+          "id": "s3-arch-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Technical feasibility validation",
+          "description": "Review and validate technical approach for high-risk features, confirm architectural decisions",
+          "outcomes": [
+            "Technical feasibility confirmed",
+            "Architectural decisions documented",
+            "Risk mitigation strategies defined"
+          ],
+          "dependencies": [
+            "s3-pm-1",
+            "s2-dev-1",
+            "s2-tl-1"
+          ],
+          "usedBy": [
+            "s3-tl-1",
+            "s4-pm-1",
+            "s5-arch-1"
+          ]
+        },
+        {
+          "id": "s3-rte-1",
+          "roles": [
+            "RTE",
+            "PM"
+          ],
+          "title": "External dependency coordination",
+          "description": "Coordinate Solution Train dependencies, external vendors, and other ARTs",
+          "outcomes": [
+            "External dependencies tracked",
+            "Mitigation plans for high-risk dependencies",
+            "External commitments documented"
+          ],
+          "dependencies": [
+            "s2-rte-1",
+            "s3-pm-1"
+          ],
+          "usedBy": [
+            "s4-rte-1",
+            "s5-pm-1",
+            "s6-rte-1"
+          ]
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s3-sm-1",
+          "roles": [
+            "SM",
+            "PO",
+            "Developers"
+          ],
+          "title": "Story mapping session",
+          "description": "Facilitate story mapping to visualize feature flow and identify dependencies within team scope",
+          "outcomes": [
+            "User story map created",
+            "Story flow validated",
+            "Internal dependencies mapped"
+          ],
+          "dependencies": [
+            "s3-pm-1",
+            "s3-bo-1",
+            "s2-sm-1"
+          ],
+          "usedBy": [
+            "s3-tl-1",
+            "s3-dev-1",
+            "s4-sm-1"
+          ]
+        },
+        {
+          "id": "s3-tl-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Technical refinement sessions",
+          "description": "Lead detailed technical refinement for complex features, define technical approach",
+          "outcomes": [
+            "Technical approach agreed upon",
+            "Technical stories sized",
+            "Integration points identified"
+          ],
+          "dependencies": [
+            "s3-sm-1",
+            "s3-arch-1",
+            "s3-pm-1"
+          ],
+          "usedBy": [
+            "s3-dev-1",
+            "s4-tl-1",
+            "s4-sm-1"
+          ]
+        },
+        {
+          "id": "s3-dev-1",
+          "roles": [
+            "Developers",
+            "Architect",
+            "PO"
+          ],
+          "title": "Story refinement & estimation",
+          "description": "Participate in story refinement sessions, provide effort estimates using team estimation technique",
+          "outcomes": [
+            "50% of anticipated stories refined",
+            "Effort estimates documented",
+            "Technical questions surfaced"
+          ],
+          "dependencies": [
+            "s3-sm-1",
+            "s3-tl-1",
+            "s2-dev-1"
+          ],
+          "usedBy": [
+            "s4-sm-1",
+            "s4-tl-1",
+            "s4-dev-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprint 4",
+      "subtitle": "Capacity Planning",
+      "artActivities": [
+        {
+          "id": "s4-bo-1",
+          "roles": [
+            "BO",
+            "PM"
+          ],
+          "title": "PI objectives validation",
+          "description": "Review draft PI objectives to confirm business priorities remain aligned with current conditions",
+          "outcomes": [
+            "Validated PI objectives with business outcomes",
+            "Business priorities confirmed",
+            "Success metrics agreed"
+          ],
+          "dependencies": [
+            "s3-bo-1",
+            "s3-pm-1"
+          ],
+          "usedBy": [
+            "s4-pm-1",
+            "s5-bo-1",
+            "s5-rte-1"
+          ]
+        },
+        {
+          "id": "s4-pm-1",
+          "roles": [
+            "PM",
+            "PO",
+            "Architect"
+          ],
+          "title": "WSJF prioritization finalization",
+          "description": "Apply WSJF to finalize program backlog prioritization, identify stretch objectives",
+          "outcomes": [
+            "Ranked program backlog using WSJF",
+            "Stretch objectives identified",
+            "Value stream priorities confirmed"
+          ],
+          "dependencies": [
+            "s4-bo-1",
+            "s3-pm-1",
+            "s3-arch-1"
+          ],
+          "usedBy": [
+            "s5-pm-1",
+            "s6-sm-1",
+            "s6-pm-1"
+          ]
+        },
+        {
+          "id": "s4-arch-1",
+          "roles": [
+            "Architect"
+          ],
+          "title": "Architecture vision preparation",
+          "description": "Prepare comprehensive architecture vision presentation for PI Planning including runway status",
+          "outcomes": [
+            "Architecture vision deck completed",
+            "Runway status documented",
+            "Technical direction presentation ready"
+          ],
+          "dependencies": [
+            "s3-arch-1",
+            "s1-arch-1",
+            "s2-tl-1"
+          ],
+          "usedBy": [
+            "s5-rte-1",
+            "s6-arch-1",
+            "s5-tl-1"
+          ]
+        },
+        {
+          "id": "s4-rte-1",
+          "roles": [
+            "RTE",
+            "SM"
+          ],
+          "title": "Risk consolidation & ROAM prep",
+          "description": "Consolidate ART-level risks and prepare ROAM board structure for PI Planning",
+          "outcomes": [
+            "Risk register compiled",
+            "ROAM board template prepared",
+            "Risk mitigation strategies documented"
+          ],
+          "dependencies": [
+            "s3-rte-1",
+            "s2-dev-1",
+            "s4-sm-1"
+          ],
+          "usedBy": [
+            "s5-rte-1",
+            "s5-pm-1",
+            "s6-rte-1"
+          ]
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s4-sm-1",
+          "roles": [
+            "SM",
+            "PO"
+          ],
+          "title": "Team capacity calculation",
+          "description": "Calculate detailed team capacity per iteration accounting for PTO, holidays, and other commitments",
+          "outcomes": [
+            "Capacity per iteration documented",
+            "Buffer for unknowns allocated",
+            "Capacity assumptions validated"
+          ],
+          "dependencies": [
+            "s1-sm-1",
+            "s3-sm-1",
+            "s3-dev-1"
+          ],
+          "usedBy": [
+            "s5-sm-1",
+            "s5-pm-1",
+            "s6-sm-1",
+            "s4-rte-1"
+          ]
+        },
+        {
+          "id": "s4-tl-1",
+          "roles": [
+            "Architect",
+            "SM",
+            "Developers"
+          ],
+          "title": "Technical readiness assessment",
+          "description": "Assess team technical readiness, identify skill gaps, define training or pairing strategies",
+          "outcomes": [
+            "Training plan defined for skill gaps",
+            "Technical readiness confirmed",
+            "Pairing strategy documented"
+          ],
+          "dependencies": [
+            "s3-tl-1",
+            "s3-dev-1",
+            "s2-tl-1"
+          ],
+          "usedBy": [
+            "s5-sm-1",
+            "s5-dev-1",
+            "s6-tl-1"
+          ]
+        },
+        {
+          "id": "s4-dev-1",
+          "roles": [
+            "Developers",
+            "PO",
+            "Architect"
+          ],
+          "title": "Complete story refinement",
+          "description": "Complete refinement of remaining high-priority stories to achieve 80% readiness for PI Planning",
+          "outcomes": [
+            "80% of anticipated stories refined",
+            "Acceptance criteria validated",
+            "Estimation confidence high"
+          ],
+          "dependencies": [
+            "s3-dev-1",
+            "s3-tl-1",
+            "s4-pm-1"
+          ],
+          "usedBy": [
+            "s4-sm-1",
+            "s5-tl-1",
+            "s6-dev-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprint 5",
+      "subtitle": "Final Preparations",
+      "artActivities": [
+        {
+          "id": "s5-bo-1",
+          "roles": [
+            "BO"
+          ],
+          "title": "Business context presentation prep",
+          "description": "Prepare compelling business context presentation covering market trends, competition, and strategic priorities",
+          "outcomes": [
+            "Business context deck finalized",
+            "Market trends analysis included",
+            "Strategic context clear"
+          ],
+          "dependencies": [
+            "s4-bo-1",
+            "s1-bo-1"
+          ],
+          "usedBy": [
+            "s5-rte-1",
+            "s5-pm-1"
+          ]
+        },
+        {
+          "id": "s5-pm-1",
+          "roles": [
+            "PM",
+            "PO",
+            "RTE",
+            "BO"
+          ],
+          "title": "Formal Pre-PI Planning meeting",
+          "description": "Conduct formal Pre-PI Planning with all stakeholders to lock program backlog and confirm readiness",
+          "outcomes": [
+            "Program backlog locked",
+            "Team breakout assignments confirmed",
+            "Final adjustments made"
+          ],
+          "dependencies": [
+            "s4-pm-1",
+            "s4-rte-1",
+            "s4-sm-1",
+            "s3-rte-1"
+          ],
+          "usedBy": [
+            "s5-rte-1",
+            "s6-sm-1",
+            "s6-pm-1"
+          ]
+        },
+        {
+          "id": "s5-arch-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Enabler validation with teams",
+          "description": "Review all architectural enablers with teams to ensure understanding and validate acceptance criteria",
+          "outcomes": [
+            "Enabler acceptance criteria validated",
+            "Team understanding confirmed",
+            "Technical questions resolved"
+          ],
+          "dependencies": [
+            "s4-arch-1",
+            "s5-pm-1",
+            "s2-tl-1"
+          ],
+          "usedBy": [
+            "s5-tl-1",
+            "s6-arch-1",
+            "s6-dev-1"
+          ]
+        },
+        {
+          "id": "s5-rte-1",
+          "roles": [
+            "RTE",
+            "PM",
+            "SM"
+          ],
+          "title": "PI Planning agenda finalization",
+          "description": "Finalize complete PI Planning agenda, breakout assignments, and confirm all logistics",
+          "outcomes": [
+            "PI Planning agenda published",
+            "All logistics confirmed",
+            "Breakout room assignments complete",
+            "Tool setup verified"
+          ],
+          "dependencies": [
+            "s5-pm-1",
+            "s5-bo-1",
+            "s4-arch-1",
+            "s4-rte-1"
+          ],
+          "usedBy": [
+            "s5-sm-1",
+            "s6-rte-1"
+          ]
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s5-sm-1",
+          "roles": [
+            "SM",
+            "PO"
+          ],
+          "title": "Team PI Planning preparation",
+          "description": "Prepare team for PI Planning participation including roles, expectations, and templates",
+          "outcomes": [
+            "Team understands PI Planning process",
+            "Templates prepared",
+            "Team roles clarified"
+          ],
+          "dependencies": [
+            "s5-rte-1",
+            "s4-sm-1",
+            "s4-tl-1",
+            "s5-pm-1"
+          ],
+          "usedBy": [
+            "s6-dev-1",
+            "s6-sm-1",
+            "s6-tl-1"
+          ]
+        },
+        {
+          "id": "s5-tl-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Cross-team dependency validation",
+          "description": "Validate technical dependencies with other teams' developers and architect, confirm integration points",
+          "outcomes": [
+            "Integration points confirmed",
+            "Cross-team dependencies validated",
+            "Technical handoffs defined"
+          ],
+          "dependencies": [
+            "s2-rte-1",
+            "s5-arch-1",
+            "s4-dev-1",
+            "s5-pm-1"
+          ],
+          "usedBy": [
+            "s6-tl-1",
+            "s6-sm-1"
+          ]
+        },
+        {
+          "id": "s5-dev-1",
+          "roles": [
+            "Developers",
+            "PO",
+            "Architect"
+          ],
+          "title": "Story review & clarification",
+          "description": "Review all refined stories, ask final clarifying questions before PI Planning",
+          "outcomes": [
+            "High confidence in scope understanding",
+            "All blockers surfaced",
+            "Technical approach validated"
+          ],
+          "dependencies": [
+            "s4-dev-1",
+            "s5-arch-1",
+            "s5-sm-1"
+          ],
+          "usedBy": [
+            "s6-sm-1",
+            "s6-tl-1",
+            "s6-dev-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprint 6",
+      "subtitle": "Final Readiness",
+      "artActivities": [
+        {
+          "id": "s6-bo-1",
+          "roles": [
+            "BO",
+            "PM"
+          ],
+          "title": "Executive alignment session",
+          "description": "Hold final alignment with executive sponsors to confirm support and establish escalation paths",
+          "outcomes": [
+            "Executive support confirmed",
+            "Escalation paths clear",
+            "Executive commitments documented"
+          ],
+          "dependencies": [
+            "s5-bo-1",
+            "s5-pm-1",
+            "s4-rte-1"
+          ],
+          "usedBy": [
+            "s6-pm-1",
+            "s6-rte-1"
+          ]
+        },
+        {
+          "id": "s6-pm-1",
+          "roles": [
+            "PM",
+            "PO"
+          ],
+          "title": "Vision brief finalization",
+          "description": "Create and distribute concise one-page vision brief summarizing next PI direction",
+          "outcomes": [
+            "One-page vision brief distributed",
+            "Vision clear and compelling",
+            "All ART members informed"
+          ],
+          "dependencies": [
+            "s5-pm-1",
+            "s6-bo-1",
+            "s5-bo-1"
+          ],
+          "usedBy": [
+            "s6-rte-1",
+            "s6-sm-1"
+          ]
+        },
+        {
+          "id": "s6-arch-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Architecture office hours",
+          "description": "Conduct final architecture office hours for last-minute technical questions and concerns",
+          "outcomes": [
+            "All architectural concerns addressed",
+            "Technical questions resolved",
+            "Teams ready to commit"
+          ],
+          "dependencies": [
+            "s5-arch-1",
+            "s5-tl-1",
+            "s5-dev-1"
+          ],
+          "usedBy": [
+            "s6-tl-1",
+            "s6-dev-1",
+            "s6-rte-1"
+          ]
+        },
+        {
+          "id": "s6-rte-1",
+          "roles": [
+            "RTE",
+            "PM",
+            "SM"
+          ],
+          "title": "Final readiness check & dry-run",
+          "description": "Execute comprehensive RTE readiness checklist and conduct PI Planning facilitation dry-run",
+          "outcomes": [
+            "All PI Planning materials ready",
+            "Facilitation guide prepared",
+            "Tools tested and ready",
+            "Go/no-go decision made"
+          ],
+          "dependencies": [
+            "s5-rte-1",
+            "s6-bo-1",
+            "s6-pm-1",
+            "s6-arch-1",
+            "s5-tl-1"
+          ],
+          "usedBy": []
+        }
+      ],
+      "teamActivities": [
+        {
+          "id": "s6-sm-1",
+          "roles": [
+            "SM",
+            "PO",
+            "Developers"
+          ],
+          "title": "Draft iteration planning",
+          "description": "Facilitate team pre-planning session to create draft iteration plan for increased PI Planning efficiency",
+          "outcomes": [
+            "Draft iteration plan created",
+            "Team ready for PI Planning",
+            "Initial commitments identified"
+          ],
+          "dependencies": [
+            "s4-sm-1",
+            "s6-pm-1",
+            "s5-pm-1",
+            "s5-dev-1",
+            "s5-tl-1"
+          ],
+          "usedBy": []
+        },
+        {
+          "id": "s6-tl-1",
+          "roles": [
+            "Architect",
+            "Developers"
+          ],
+          "title": "Technical constraints documentation",
+          "description": "Document all technical considerations and constraints for team reference during PI Planning",
+          "outcomes": [
+            "Technical constraints documented",
+            "Team understands limitations",
+            "Technical decision framework ready"
+          ],
+          "dependencies": [
+            "s5-tl-1",
+            "s6-arch-1",
+            "s4-tl-1"
+          ],
+          "usedBy": [
+            "s6-dev-1",
+            "s6-sm-1"
+          ]
+        },
+        {
+          "id": "s6-dev-1",
+          "roles": [
+            "Developers",
+            "Architect",
+            "PO"
+          ],
+          "title": "Final pre-work completion",
+          "description": "Complete all pre-work and ensure full understanding of team's role in achieving ART objectives",
+          "outcomes": [
+            "Ready to commit with confidence",
+            "All pre-work completed",
+            "Team aligned on objectives"
+          ],
+          "dependencies": [
+            "s5-dev-1",
+            "s6-tl-1",
+            "s6-pm-1",
+            "s6-arch-1"
+          ],
+          "usedBy": []
+        }
+      ]
+    }
+  ]
+}

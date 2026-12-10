@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PI Preparation Plan - Visual Dependency Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .control-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 0 15px;
+            border-right: 2px solid #dee2e6;
+        }
+        
+        .control-section:last-child {
+            border-right: none;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn.active {
+            background: #764ba2;
+            color: white;
+        }
+        
+        .legend {
+            display: none;
+        }
+        
+        .content {
+            padding: 30px;
+            overflow-x: auto;
+        }
+        
+        .swimlane-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            min-width: 1600px;
+        }
+        
+        .swimlane {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .swimlane-header {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: white;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px 10px 0 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+        
+        .swimlane-content {
+            display: flex;
+            gap: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+            border: 2px solid #e9ecef;
+            border-top: none;
+        }
+        
+        .timeline {
+            display: flex;
+            gap: 30px;
+            min-width: 1600px;
+            position: relative;
+        }
+        
+        .sprint-column {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .sprint-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 1.1em;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+        
+        .sprint-subtitle {
+            font-size: 0.8em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .layer-section {
+            margin-bottom: 0;
+            min-height: 150px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px dashed transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .layer-section.drag-over {
+            border-color: #667eea;
+            background: #e7f1ff;
+        }
+        
+        .layer-title {
+            display: none;
+        }
+        
+        .activity-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            cursor: move;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .activity-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .activity-card:hover .edit-icon {
+            opacity: 1;
+        }
+        
+        .activity-card[data-description]:hover::after {
+            content: attr(data-description);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: normal;
+            max-width: 300px;
+            width: max-content;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        
+        .activity-card[data-description]:hover::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 2px);
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.9);
+            z-index: 1001;
+            pointer-events: none;
+        }
+        
+        .activity-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        
+        .activity-card.selected {
+            border-color: #667eea;
+            border-width: 3px;
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+        
+        .activity-card.dependency-source {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .activity-card.dependency-target {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .activity-card.hidden {
+            display: none;
+        }
+        
+        .role-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .role-BO { background: #e74c3c; }
+        .role-PO { background: #e67e22; }
+        .role-PM { background: #3498db; }
+        .role-Architect { background: #9b59b6; }
+        .role-RTE { background: #1abc9c; }
+        .role-SM { background: #f39c12; }
+        .role-Developers { background: #16a085; }
+        
+        .btn-secondary.role-filter {
+            background: white;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+        
+        .btn-secondary.role-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary.role-filter.active {
+            color: white;
+            border-color: transparent;
+        }
+        
+        .btn-secondary.role-filter.filter-BO.active { background: #e74c3c; }
+        .btn-secondary.role-filter.filter-PO.active { background: #e67e22; }
+        .btn-secondary.role-filter.filter-PM.active { background: #3498db; }
+        .btn-secondary.role-filter.filter-Architect.active { background: #9b59b6; }
+        .btn-secondary.role-filter.filter-RTE.active { background: #1abc9c; }
+        .btn-secondary.role-filter.filter-SM.active { background: #f39c12; }
+        .btn-secondary.role-filter.filter-Developers.active { background: #16a085; }
+        
+        .activity-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+        
+        .activity-description {
+            display: none;
+        }
+        
+        .activity-outcomes {
+            font-size: 11px;
+            color: #495057;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+        
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+        
+        .outcome-item::before {
+            content: "📦";
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+        
+        .dependency-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(102,126,234,0.4);
+        }
+        
+        .edit-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            z-index: 10;
+        }
+        
+        .edit-icon:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5em;
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        .role-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .role-checkbox {
+            display: none;
+        }
+        
+        .role-checkbox-label {
+            padding: 8px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .role-checkbox:checked + .role-checkbox-label {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .outcomes-list {
+            margin-top: 10px;
+        }
+        
+        .outcome-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .outcome-item input {
+            flex: 1;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-add {
+            width: 100%;
+            margin-top: 10px;
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #5568d3;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .modal-actions button {
+            flex: 1;
+            padding: 14px;
+            font-size: 15px;
+        }
+        
+        .save-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #28a745;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(40,167,69,0.4);
+            font-weight: 600;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+        
+        .save-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .dependency-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .dependency-item select {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        .delete-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 3px solid #dc3545;
+        }
+        
+        .delete-section h3 {
+            color: #dc3545;
+            margin-bottom: 10px;
+        }
+        
+        .delete-section p {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        
+        .matrix-view {
+            padding: 30px;
+            overflow: auto;
+            max-height: 80vh;
+        }
+        
+        .matrix-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px;
+        }
+        
+        .matrix-table th,
+        .matrix-table td {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .matrix-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .matrix-table th:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 11;
+        }
+        
+        .matrix-table td:first-child {
+            background: #f8f9fa;
+            font-weight: 600;
+            text-align: left;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+        }
+        
+        .matrix-cell-has-dep {
+            background: #28a745;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .matrix-cell-self {
+            background: #6c757d;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        @media (max-width: 1200px) {
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 PI Preparation Plan</h1>
+            <p>6-Sprint Visual Activity Map | ART & Team Layers</p>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box role-BO"></div>
+                <span>Business Owner</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-PO"></div>
+                <span>Product Owner</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-PM"></div>
+                <span>Product Manager</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-Architect"></div>
+                <span>Architect</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-RTE"></div>
+                <span>RTE</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-SM"></div>
+                <span>Scrum Master</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-TechLead"></div>
+                <span>Tech Lead</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box role-Developers"></div>
+                <span>Developers</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-section">
+                <button class="btn btn-primary" onclick="saveToFile()">💾 Save to File</button>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📂 Load from File</button>
+                <input type="file" id="fileInput" class="file-input" accept=".json" onchange="loadFromFile(event)">
+            </div>
+            <div class="control-section">
+                <button class="btn btn-primary" onclick="openNewActivityModal()">➕ New Activity</button>
+                <button class="btn btn-primary" onclick="showDependencyMatrix()">📊 Dependency Matrix</button>
+            </div>
+            <div class="control-section filter-group">
+                <span class="filter-label">Filter by Role:</span>
+                <button class="btn btn-secondary active" onclick="filterRole('all')">All Roles</button>
+                <button class="btn btn-secondary" onclick="filterRole('BO')">BO</button>
+                <button class="btn btn-secondary" onclick="filterRole('PO')">PO</button>
+                <button class="btn btn-secondary" onclick="filterRole('PM')">PM</button>
+                <button class="btn btn-secondary" onclick="filterRole('Architect')">Architect</button>
+                <button class="btn btn-secondary" onclick="filterRole('RTE')">RTE</button>
+                <button class="btn btn-secondary" onclick="filterRole('SM')">SM</button>
+                <button class="btn btn-secondary" onclick="filterRole('TechLead')">Tech Lead</button>
+                <button class="btn btn-secondary" onclick="filterRole('Developers')">Developers</button>
+            </div>
+            <div class="control-section">
+                <button class="btn btn-primary" onclick="clearSelection()">Clear Selection</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="swimlane-container" id="swimlaneContainer"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="activityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Activity</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="matrixModal">
+        <div class="modal-content" style="max-width: 90%;">
+            <div class="modal-header">
+                <h2>📊 Dependency Matrix</h2>
+                <button class="modal-close" onclick="closeMatrixModal()">×</button>
+            </div>
+            <div class="matrix-view" id="matrixView"></div>
+        </div>
+    </div>
+    
+    <div class="save-indicator" id="saveIndicator">✓ Changes Saved</div>
+
+    <script>
+        const ROLES = ['BO', 'PO', 'PM', 'Architect', 'RTE', 'SM', 'Developers'];
+        
+        const data = {
+            sprints: [
+                {
+                    name: "Sprint 1",
+                    subtitle: "Foundation & Vision",
+                    artActivities: [
+                        {
+                            id: "s1-bo-1",
+                            roles: ["BO"],
+                            title: "Define strategic objectives",
+                            description: "Align with portfolio vision and define PI objectives based on strategic themes and business outcomes",
+                            outcomes: ["Draft 3-5 strategic themes documented", "Business priorities ranked by value"],
+                            dependencies: [],
+                            usedBy: ["s1-pm-1", "s2-bo-1"]
+                        },
+                        {
+                            id: "s1-pm-1",
+                            roles: ["PM", "PO"],
+                            title: "Stakeholder interviews & feature gathering",
+                            description: "Conduct structured interviews with key stakeholders to gather and validate feature requests aligned with strategic themes",
+                            outcomes: ["Initial feature backlog (10-15 features)", "Stakeholder feedback documented", "Business value estimates captured"],
+                            dependencies: ["s1-bo-1"],
+                            usedBy: ["s2-pm-1", "s1-arch-1"]
+                        },
+                        {
+                            id: "s1-arch-1",
+                            roles: ["Architect"],
+                            title: "Architecture constraints review",
+                            description: "Review current architecture state, identify constraints, and assess runway sufficiency for anticipated features",
+                            outcomes: ["Architecture runway assessment", "Technical constraints documented", "Architectural debt inventory"],
+                            dependencies: ["s1-pm-1", "s1-tl-1"],
+                            usedBy: ["s2-arch-1", "s2-tl-1"]
+                        },
+                        {
+                            id: "s1-rte-1",
+                            roles: ["RTE"],
+                            title: "PI Planning logistics setup",
+                            description: "Schedule PI Planning event, secure resources, and establish logistics to ensure smooth facilitation",
+                            outcomes: ["PI Planning date confirmed", "Venue/platform booked", "Save-the-dates sent to all participants", "Logistics checklist created"],
+                            dependencies: [],
+                            usedBy: ["s5-rte-1"]
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s1-sm-1",
+                            roles: ["SM"],
+                            title: "Team velocity & capacity review",
+                            description: "Analyze current PI metrics, team velocity trends, and establish realistic capacity baseline for planning",
+                            outcomes: ["Team capacity baseline documented", "Velocity trends analyzed", "Historical performance metrics compiled"],
+                            dependencies: [],
+                            usedBy: ["s4-sm-1", "s2-tl-1", "s2-pm-1"]
+                        },
+                        {
+                            id: "s1-tl-1",
+                            roles: ["TechLead", "Developers"],
+                            title: "Technical debt identification",
+                            description: "Identify, document, and prioritize technical debt items that should be addressed in next PI",
+                            outcomes: ["Technical debt backlog prioritized", "Effort estimates for debt items", "Impact assessment completed"],
+                            dependencies: [],
+                            usedBy: ["s1-arch-1", "s2-tl-1"]
+                        },
+                        {
+                            id: "s1-dev-1",
+                            roles: ["Developers", "SM", "TechLead"],
+                            title: "Process improvement retrospective",
+                            description: "Conduct focused retrospective on current PI to identify improvements for smoother next PI execution",
+                            outcomes: ["Team commitments for improvements", "Action items identified and assigned", "Process pain points documented"],
+                            dependencies: [],
+                            usedBy: ["s2-sm-1", "s5-sm-1"]
+                        }
+                    ]
+                },
+                {
+                    name: "Sprint 2",
+                    subtitle: "Alignment & Refinement",
+                    artActivities: [
+                        {
+                            id: "s2-bo-1",
+                            roles: ["BO", "PM"],
+                            title: "Feature prioritization workshop",
+                            description: "Collaborate with PM to review, validate, and approve feature prioritization aligned with business outcomes",
+                            outcomes: ["Top 10 features confirmed with business value", "Feature prioritization rationale documented"],
+                            dependencies: ["s1-pm-1", "s1-bo-1"],
+                            usedBy: ["s2-pm-1", "s3-pm-1", "s3-bo-1"]
+                        },
+                        {
+                            id: "s2-pm-1",
+                            roles: ["PM", "PO", "RTE"],
+                            title: "Pre-PI Planning sync meeting",
+                            description: "Conduct initial Pre-PI Planning with all POs to map features to teams and identify cross-team dependencies",
+                            outcomes: ["Feature-to-team mapping (draft)", "Initial dependency identification", "Team capacity considerations documented"],
+                            dependencies: ["s2-bo-1", "s1-sm-1"],
+                            usedBy: ["s2-rte-1", "s2-sm-1", "s2-arch-1", "s3-pm-1"]
+                        },
+                        {
+                            id: "s2-arch-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Architecture sync & enabler definition",
+                            description: "Host architecture sync with developers to discuss technical direction and define architectural enablers",
+                            outcomes: ["Architectural enablers defined with acceptance criteria", "Technical approach guidance documented", "Architecture runway gaps identified"],
+                            dependencies: ["s2-pm-1", "s1-arch-1"],
+                            usedBy: ["s2-tl-1", "s3-arch-1", "s3-pm-1"]
+                        },
+                        {
+                            id: "s2-rte-1",
+                            roles: ["RTE", "PM", "SM"],
+                            title: "ART Sync - Dependency mapping",
+                            description: "Facilitate ART Sync to review feature priorities and create initial dependency matrix across teams",
+                            outcomes: ["Dependency matrix (initial) created", "Cross-team dependencies documented", "External dependencies flagged"],
+                            dependencies: ["s2-pm-1", "s2-bo-1"],
+                            usedBy: ["s3-rte-1", "s3-pm-1", "s5-tl-1"]
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s2-sm-1",
+                            roles: ["SM", "PO"],
+                            title: "Team feature orientation workshop",
+                            description: "Facilitate workshop to orient team on anticipated features, gather questions, and surface concerns early",
+                            outcomes: ["Team questions/concerns documented", "Initial feature understanding confirmed", "Knowledge gaps identified"],
+                            dependencies: ["s2-pm-1", "s1-dev-1"],
+                            usedBy: ["s3-pm-1", "s2-tl-1", "s3-sm-1"]
+                        },
+                        {
+                            id: "s2-tl-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Enabler breakdown & estimation",
+                            description: "Break down architectural enablers into team-level technical stories with effort estimates",
+                            outcomes: ["Technical stories estimated", "Enabler implementation approach defined", "Technical risks identified"],
+                            dependencies: ["s2-arch-1", "s1-tl-1", "s1-sm-1"],
+                            usedBy: ["s3-dev-1", "s3-sm-1", "s4-tl-1"]
+                        },
+                        {
+                            id: "s2-dev-1",
+                            roles: ["Developers", "Architect"],
+                            title: "Technical research spikes",
+                            description: "Conduct research spikes for unfamiliar technology, frameworks, or approaches needed for next PI",
+                            outcomes: ["Spike findings documented", "Risk areas identified", "Proof-of-concept results shared"],
+                            dependencies: ["s2-sm-1", "s2-tl-1"],
+                            usedBy: ["s3-tl-1", "s4-rte-1", "s3-dev-1"]
+                        }
+                    ]
+                },
+                {
+                    name: "Sprint 3",
+                    subtitle: "Deep Refinement",
+                    artActivities: [
+                        {
+                            id: "s3-bo-1",
+                            roles: ["BO", "PM", "PO"],
+                            title: "Feature refinement sessions",
+                            description: "Participate in detailed feature refinement to clarify acceptance criteria and business context",
+                            outcomes: ["Acceptance criteria clarified for top 7 features", "Business context documented", "Success metrics defined"],
+                            dependencies: ["s2-bo-1", "s2-pm-1"],
+                            usedBy: ["s3-pm-1", "s3-sm-1", "s4-bo-1"]
+                        },
+                        {
+                            id: "s3-pm-1",
+                            roles: ["PM", "PO", "Architect"],
+                            title: "Feature breakdown workshops",
+                            description: "Conduct workshops with teams to break features into capabilities and define NFRs",
+                            outcomes: ["Features broken into capabilities", "NFRs (Non-Functional Requirements) defined", "Feature acceptance criteria detailed"],
+                            dependencies: ["s3-bo-1", "s2-sm-1", "s2-arch-1"],
+                            usedBy: ["s3-sm-1", "s3-tl-1", "s4-pm-1"]
+                        },
+                        {
+                            id: "s3-arch-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Technical feasibility validation",
+                            description: "Review and validate technical approach for high-risk features, confirm architectural decisions",
+                            outcomes: ["Technical feasibility confirmed", "Architectural decisions documented", "Risk mitigation strategies defined"],
+                            dependencies: ["s3-pm-1", "s2-dev-1", "s2-tl-1"],
+                            usedBy: ["s3-tl-1", "s4-pm-1", "s5-arch-1"]
+                        },
+                        {
+                            id: "s3-rte-1",
+                            roles: ["RTE", "PM"],
+                            title: "External dependency coordination",
+                            description: "Coordinate Solution Train dependencies, external vendors, and other ARTs",
+                            outcomes: ["External dependencies tracked", "Mitigation plans for high-risk dependencies", "External commitments documented"],
+                            dependencies: ["s2-rte-1", "s3-pm-1"],
+                            usedBy: ["s4-rte-1", "s5-pm-1", "s6-rte-1"]
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s3-sm-1",
+                            roles: ["SM", "PO", "Developers"],
+                            title: "Story mapping session",
+                            description: "Facilitate story mapping to visualize feature flow and identify dependencies within team scope",
+                            outcomes: ["User story map created", "Story flow validated", "Internal dependencies mapped"],
+                            dependencies: ["s3-pm-1", "s3-bo-1", "s2-sm-1"],
+                            usedBy: ["s3-tl-1", "s3-dev-1", "s4-sm-1"]
+                        },
+                        {
+                            id: "s3-tl-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Technical refinement sessions",
+                            description: "Lead detailed technical refinement for complex features, define technical approach",
+                            outcomes: ["Technical approach agreed upon", "Technical stories sized", "Integration points identified"],
+                            dependencies: ["s3-sm-1", "s3-arch-1", "s3-pm-1"],
+                            usedBy: ["s3-dev-1", "s4-tl-1", "s4-sm-1"]
+                        },
+                        {
+                            id: "s3-dev-1",
+                            roles: ["Developers", "Architect", "PO"],
+                            title: "Story refinement & estimation",
+                            description: "Participate in story refinement sessions, provide effort estimates using team estimation technique",
+                            outcomes: ["50% of anticipated stories refined", "Effort estimates documented", "Technical questions surfaced"],
+                            dependencies: ["s3-sm-1", "s3-tl-1", "s2-dev-1"],
+                            usedBy: ["s4-sm-1", "s4-tl-1", "s4-dev-1"]
+                        }
+                    ]
+                },
+                {
+                    name: "Sprint 4",
+                    subtitle: "Capacity Planning",
+                    artActivities: [
+                        {
+                            id: "s4-bo-1",
+                            roles: ["BO", "PM"],
+                            title: "PI objectives validation",
+                            description: "Review draft PI objectives to confirm business priorities remain aligned with current conditions",
+                            outcomes: ["Validated PI objectives with business outcomes", "Business priorities confirmed", "Success metrics agreed"],
+                            dependencies: ["s3-bo-1", "s3-pm-1"],
+                            usedBy: ["s4-pm-1", "s5-bo-1", "s5-rte-1"]
+                        },
+                        {
+                            id: "s4-pm-1",
+                            roles: ["PM", "PO", "Architect"],
+                            title: "WSJF prioritization finalization",
+                            description: "Apply WSJF to finalize program backlog prioritization, identify stretch objectives",
+                            outcomes: ["Ranked program backlog using WSJF", "Stretch objectives identified", "Value stream priorities confirmed"],
+                            dependencies: ["s4-bo-1", "s3-pm-1", "s3-arch-1"],
+                            usedBy: ["s5-pm-1", "s6-sm-1", "s6-pm-1"]
+                        },
+                        {
+                            id: "s4-arch-1",
+                            roles: ["Architect"],
+                            title: "Architecture vision preparation",
+                            description: "Prepare comprehensive architecture vision presentation for PI Planning including runway status",
+                            outcomes: ["Architecture vision deck completed", "Runway status documented", "Technical direction presentation ready"],
+                            dependencies: ["s3-arch-1", "s1-arch-1", "s2-tl-1"],
+                            usedBy: ["s5-rte-1", "s6-arch-1", "s5-tl-1"]
+                        },
+                        {
+                            id: "s4-rte-1",
+                            roles: ["RTE", "SM"],
+                            title: "Risk consolidation & ROAM prep",
+                            description: "Consolidate ART-level risks and prepare ROAM board structure for PI Planning",
+                            outcomes: ["Risk register compiled", "ROAM board template prepared", "Risk mitigation strategies documented"],
+                            dependencies: ["s3-rte-1", "s2-dev-1", "s4-sm-1"],
+                            usedBy: ["s5-rte-1", "s5-pm-1", "s6-rte-1"]
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s4-sm-1",
+                            roles: ["SM", "PO"],
+                            title: "Team capacity calculation",
+                            description: "Calculate detailed team capacity per iteration accounting for PTO, holidays, and other commitments",
+                            outcomes: ["Capacity per iteration documented", "Buffer for unknowns allocated", "Capacity assumptions validated"],
+                            dependencies: ["s1-sm-1", "s3-sm-1", "s3-dev-1"],
+                            usedBy: ["s5-sm-1", "s5-pm-1", "s6-sm-1", "s4-rte-1"]
+                        },
+                        {
+                            id: "s4-tl-1",
+                            roles: ["Architect", "SM", "Developers"],
+                            title: "Technical readiness assessment",
+                            description: "Assess team technical readiness, identify skill gaps, define training or pairing strategies",
+                            outcomes: ["Training plan defined for skill gaps", "Technical readiness confirmed", "Pairing strategy documented"],
+                            dependencies: ["s3-tl-1", "s3-dev-1", "s2-tl-1"],
+                            usedBy: ["s5-sm-1", "s5-dev-1", "s6-tl-1"]
+                        },
+                        {
+                            id: "s4-dev-1",
+                            roles: ["Developers", "PO", "Architect"],
+                            title: "Complete story refinement",
+                            description: "Complete refinement of remaining high-priority stories to achieve 80% readiness for PI Planning",
+                            outcomes: ["80% of anticipated stories refined", "Acceptance criteria validated", "Estimation confidence high"],
+                            dependencies: ["s3-dev-1", "s3-tl-1", "s4-pm-1"],
+                            usedBy: ["s4-sm-1", "s5-tl-1", "s6-dev-1"]
+                        }
+                    ]
+                },
+                {
+                    name: "Sprint 5",
+                    subtitle: "Final Preparations",
+                    artActivities: [
+                        {
+                            id: "s5-bo-1",
+                            roles: ["BO"],
+                            title: "Business context presentation prep",
+                            description: "Prepare compelling business context presentation covering market trends, competition, and strategic priorities",
+                            outcomes: ["Business context deck finalized", "Market trends analysis included", "Strategic context clear"],
+                            dependencies: ["s4-bo-1", "s1-bo-1"],
+                            usedBy: ["s5-rte-1", "s5-pm-1"]
+                        },
+                        {
+                            id: "s5-pm-1",
+                            roles: ["PM", "PO", "RTE", "BO"],
+                            title: "Formal Pre-PI Planning meeting",
+                            description: "Conduct formal Pre-PI Planning with all stakeholders to lock program backlog and confirm readiness",
+                            outcomes: ["Program backlog locked", "Team breakout assignments confirmed", "Final adjustments made"],
+                            dependencies: ["s4-pm-1", "s4-rte-1", "s4-sm-1", "s3-rte-1"],
+                            usedBy: ["s5-rte-1", "s6-sm-1", "s6-pm-1"]
+                        },
+                        {
+                            id: "s5-arch-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Enabler validation with teams",
+                            description: "Review all architectural enablers with teams to ensure understanding and validate acceptance criteria",
+                            outcomes: ["Enabler acceptance criteria validated", "Team understanding confirmed", "Technical questions resolved"],
+                            dependencies: ["s4-arch-1", "s5-pm-1", "s2-tl-1"],
+                            usedBy: ["s5-tl-1", "s6-arch-1", "s6-dev-1"]
+                        },
+                        {
+                            id: "s5-rte-1",
+                            roles: ["RTE", "PM", "SM"],
+                            title: "PI Planning agenda finalization",
+                            description: "Finalize complete PI Planning agenda, breakout assignments, and confirm all logistics",
+                            outcomes: ["PI Planning agenda published", "All logistics confirmed", "Breakout room assignments complete", "Tool setup verified"],
+                            dependencies: ["s5-pm-1", "s5-bo-1", "s4-arch-1", "s4-rte-1"],
+                            usedBy: ["s5-sm-1", "s6-rte-1"]
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s5-sm-1",
+                            roles: ["SM", "PO"],
+                            title: "Team PI Planning preparation",
+                            description: "Prepare team for PI Planning participation including roles, expectations, and templates",
+                            outcomes: ["Team understands PI Planning process", "Templates prepared", "Team roles clarified"],
+                            dependencies: ["s5-rte-1", "s4-sm-1", "s4-tl-1", "s5-pm-1"],
+                            usedBy: ["s6-dev-1", "s6-sm-1", "s6-tl-1"]
+                        },
+                        {
+                            id: "s5-tl-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Cross-team dependency validation",
+                            description: "Validate technical dependencies with other teams' developers and architect, confirm integration points",
+                            outcomes: ["Integration points confirmed", "Cross-team dependencies validated", "Technical handoffs defined"],
+                            dependencies: ["s2-rte-1", "s5-arch-1", "s4-dev-1", "s5-pm-1"],
+                            usedBy: ["s6-tl-1", "s6-sm-1"]
+                        },
+                        {
+                            id: "s5-dev-1",
+                            roles: ["Developers", "PO", "Architect"],
+                            title: "Story review & clarification",
+                            description: "Review all refined stories, ask final clarifying questions before PI Planning",
+                            outcomes: ["High confidence in scope understanding", "All blockers surfaced", "Technical approach validated"],
+                            dependencies: ["s4-dev-1", "s5-arch-1", "s5-sm-1"],
+                            usedBy: ["s6-sm-1", "s6-tl-1", "s6-dev-1"]
+                        }
+                    ]
+                },
+                {
+                    name: "Sprint 6",
+                    subtitle: "Final Readiness",
+                    artActivities: [
+                        {
+                            id: "s6-bo-1",
+                            roles: ["BO", "PM"],
+                            title: "Executive alignment session",
+                            description: "Hold final alignment with executive sponsors to confirm support and establish escalation paths",
+                            outcomes: ["Executive support confirmed", "Escalation paths clear", "Executive commitments documented"],
+                            dependencies: ["s5-bo-1", "s5-pm-1", "s4-rte-1"],
+                            usedBy: ["s6-pm-1", "s6-rte-1"]
+                        },
+                        {
+                            id: "s6-pm-1",
+                            roles: ["PM", "PO"],
+                            title: "Vision brief finalization",
+                            description: "Create and distribute concise one-page vision brief summarizing next PI direction",
+                            outcomes: ["One-page vision brief distributed", "Vision clear and compelling", "All ART members informed"],
+                            dependencies: ["s5-pm-1", "s6-bo-1", "s5-bo-1"],
+                            usedBy: ["s6-rte-1", "s6-sm-1"]
+                        },
+                        {
+                            id: "s6-arch-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Architecture office hours",
+                            description: "Conduct final architecture office hours for last-minute technical questions and concerns",
+                            outcomes: ["All architectural concerns addressed", "Technical questions resolved", "Teams ready to commit"],
+                            dependencies: ["s5-arch-1", "s5-tl-1", "s5-dev-1"],
+                            usedBy: ["s6-tl-1", "s6-dev-1", "s6-rte-1"]
+                        },
+                        {
+                            id: "s6-rte-1",
+                            roles: ["RTE", "PM", "SM"],
+                            title: "Final readiness check & dry-run",
+                            description: "Execute comprehensive RTE readiness checklist and conduct PI Planning facilitation dry-run",
+                            outcomes: ["All PI Planning materials ready", "Facilitation guide prepared", "Tools tested and ready", "Go/no-go decision made"],
+                            dependencies: ["s5-rte-1", "s6-bo-1", "s6-pm-1", "s6-arch-1", "s5-tl-1"],
+                            usedBy: []
+                        }
+                    ],
+                    teamActivities: [
+                        {
+                            id: "s6-sm-1",
+                            roles: ["SM", "PO", "Developers"],
+                            title: "Draft iteration planning",
+                            description: "Facilitate team pre-planning session to create draft iteration plan for increased PI Planning efficiency",
+                            outcomes: ["Draft iteration plan created", "Team ready for PI Planning", "Initial commitments identified"],
+                            dependencies: ["s4-sm-1", "s6-pm-1", "s5-pm-1", "s5-dev-1", "s5-tl-1"],
+                            usedBy: []
+                        },
+                        {
+                            id: "s6-tl-1",
+                            roles: ["Architect", "Developers"],
+                            title: "Technical constraints documentation",
+                            description: "Document all technical considerations and constraints for team reference during PI Planning",
+                            outcomes: ["Technical constraints documented", "Team understands limitations", "Technical decision framework ready"],
+                            dependencies: ["s5-tl-1", "s6-arch-1", "s4-tl-1"],
+                            usedBy: ["s6-dev-1", "s6-sm-1"]
+                        },
+                        {
+                            id: "s6-dev-1",
+                            roles: ["Developers", "Architect", "PO"],
+                            title: "Final pre-work completion",
+                            description: "Complete all pre-work and ensure full understanding of team's role in achieving ART objectives",
+                            outcomes: ["Ready to commit with confidence", "All pre-work completed", "Team aligned on objectives"],
+                            dependencies: ["s5-dev-1", "s6-tl-1", "s6-pm-1", "s6-arch-1"],
+                            usedBy: []
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let allActivities = {};
+        let selectedActivity = null;
+        let currentFilter = 'all';
+        let draggedActivity = null;
+
+        function init() {
+            collectAllActivities();
+            renderTimeline();
+            setupDragAndDrop();
+        }
+
+        function collectAllActivities() {
+            allActivities = {};
+            data.sprints.forEach(sprint => {
+                sprint.artActivities.forEach(activity => {
+                    allActivities[activity.id] = activity;
+                });
+                sprint.teamActivities.forEach(activity => {
+                    allActivities[activity.id] = activity;
+                });
+            });
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('swimlaneContainer');
+            container.innerHTML = '';
+
+            // Create ART Layer Swimlane
+            const artSwimlane = document.createElement('div');
+            artSwimlane.className = 'swimlane';
+            
+            const artHeader = document.createElement('div');
+            artHeader.className = 'swimlane-header';
+            artHeader.innerHTML = '🎯 ART Layer';
+            artSwimlane.appendChild(artHeader);
+            
+            const artContent = document.createElement('div');
+            artContent.className = 'swimlane-content';
+            
+            data.sprints.forEach((sprint, sprintIndex) => {
+                const column = document.createElement('div');
+                column.className = 'sprint-column';
+                column.dataset.sprintIndex = sprintIndex;
+
+                const header = document.createElement('div');
+                header.className = 'sprint-header';
+                header.innerHTML = `${sprint.name}<div class="sprint-subtitle">${sprint.subtitle}</div>`;
+                column.appendChild(header);
+
+                const artSection = document.createElement('div');
+                artSection.className = 'layer-section';
+                artSection.dataset.layer = 'art';
+                artSection.dataset.sprintIndex = sprintIndex;
+
+                sprint.artActivities.forEach(activity => {
+                    artSection.appendChild(createActivityCard(activity));
+                });
+                column.appendChild(artSection);
+                artContent.appendChild(column);
+            });
+            
+            artSwimlane.appendChild(artContent);
+            container.appendChild(artSwimlane);
+
+            // Create Team Layer Swimlane
+            const teamSwimlane = document.createElement('div');
+            teamSwimlane.className = 'swimlane';
+            
+            const teamHeader = document.createElement('div');
+            teamHeader.className = 'swimlane-header';
+            teamHeader.innerHTML = '👥 Team Layer';
+            teamSwimlane.appendChild(teamHeader);
+            
+            const teamContent = document.createElement('div');
+            teamContent.className = 'swimlane-content';
+            
+            data.sprints.forEach((sprint, sprintIndex) => {
+                const column = document.createElement('div');
+                column.className = 'sprint-column';
+                column.dataset.sprintIndex = sprintIndex;
+
+                const header = document.createElement('div');
+                header.className = 'sprint-header';
+                header.innerHTML = `${sprint.name}<div class="sprint-subtitle">${sprint.subtitle}</div>`;
+                column.appendChild(header);
+
+                const teamSection = document.createElement('div');
+                teamSection.className = 'layer-section';
+                teamSection.dataset.layer = 'team';
+                teamSection.dataset.sprintIndex = sprintIndex;
+
+                sprint.teamActivities.forEach(activity => {
+                    teamSection.appendChild(createActivityCard(activity));
+                });
+                column.appendChild(teamSection);
+                teamContent.appendChild(column);
+            });
+            
+            teamSwimlane.appendChild(teamContent);
+            container.appendChild(teamSwimlane);
+        }
+
+        function createActivityCard(activity) {
+            const card = document.createElement('div');
+            card.className = 'activity-card';
+            card.dataset.id = activity.id;
+            card.dataset.description = activity.description;
+            card.draggable = true;
+
+            const editIcon = document.createElement('div');
+            editIcon.className = 'edit-icon';
+            editIcon.innerHTML = '✏️';
+            editIcon.onclick = (e) => {
+                e.stopPropagation();
+                openEditModal(activity);
+            };
+
+            const badges = document.createElement('div');
+            badges.className = 'role-badges';
+            activity.roles.forEach(role => {
+                const badge = document.createElement('span');
+                badge.className = `role-badge role-${role}`;
+                badge.textContent = role;
+                badges.appendChild(badge);
+            });
+
+            const title = document.createElement('div');
+            title.className = 'activity-title';
+            title.textContent = activity.title;
+
+            const outcomes = document.createElement('div');
+            outcomes.className = 'activity-outcomes';
+            activity.outcomes.forEach(outcome => {
+                const outcomeItem = document.createElement('div');
+                outcomeItem.className = 'outcome-item';
+                outcomeItem.textContent = outcome;
+                outcomes.appendChild(outcomeItem);
+            });
+
+            const totalDeps = activity.dependencies.length + activity.usedBy.length;
+            if (totalDeps > 0) {
+                const depCount = document.createElement('div');
+                depCount.className = 'dependency-count';
+                depCount.textContent = totalDeps;
+                card.appendChild(depCount);
+            }
+
+            card.appendChild(editIcon);
+            card.appendChild(badges);
+            card.appendChild(title);
+            card.appendChild(outcomes);
+
+            card.onclick = (e) => {
+                if (e.target === card || e.target === title || 
+                    e.target === outcomes || e.target === badges || 
+                    e.target.classList.contains('role-badge') ||
+                    e.target.classList.contains('outcome-item')) {
+                    selectActivity(activity.id);
+                }
+            };
+
+            return card;
+        }
+
+        function setupDragAndDrop() {
+            document.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('activity-card')) {
+                    draggedActivity = e.target.dataset.id;
+                    e.target.classList.add('dragging');
+                }
+            });
+
+            document.addEventListener('dragend', (e) => {
+                if (e.target.classList.contains('activity-card')) {
+                    e.target.classList.remove('dragging');
+                    draggedActivity = null;
+                }
+            });
+
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const section = e.target.closest('.layer-section');
+                if (section) {
+                    section.classList.add('drag-over');
+                }
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                const section = e.target.closest('.layer-section');
+                if (section && !section.contains(e.relatedTarget)) {
+                    section.classList.remove('drag-over');
+                }
+            });
+
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const section = e.target.closest('.layer-section');
+                if (section && draggedActivity) {
+                    section.classList.remove('drag-over');
+                    const sprintIndex = parseInt(section.dataset.sprintIndex);
+                    const layer = section.dataset.layer;
+                    moveActivity(draggedActivity, sprintIndex, layer);
+                }
+            });
+        }
+
+        function moveActivity(activityId, newSprintIndex, newLayer) {
+            const activity = allActivities[activityId];
+            if (!activity) return;
+
+            data.sprints.forEach((sprint, idx) => {
+                sprint.artActivities = sprint.artActivities.filter(a => a.id !== activityId);
+                sprint.teamActivities = sprint.teamActivities.filter(a => a.id !== activityId);
+            });
+
+            const targetArray = newLayer === 'art' ? 
+                data.sprints[newSprintIndex].artActivities : 
+                data.sprints[newSprintIndex].teamActivities;
+            
+            targetArray.push(activity);
+            renderTimeline();
+            showSaveIndicator();
+        }
+
+        function selectActivity(activityId) {
+            if (selectedActivity === activityId) {
+                clearSelection();
+                return;
+            }
+            
+            clearSelection();
+            selectedActivity = activityId;
+
+            const activity = allActivities[activityId];
+            const card = document.querySelector(`[data-id="${activityId}"]`);
+            if (card) {
+                card.classList.add('selected');
+            }
+
+            activity.dependencies.forEach(depId => {
+                const depCard = document.querySelector(`[data-id="${depId}"]`);
+                if (depCard) {
+                    depCard.classList.add('dependency-source');
+                }
+            });
+
+            activity.usedBy.forEach(targetId => {
+                const targetCard = document.querySelector(`[data-id="${targetId}"]`);
+                if (targetCard) {
+                    targetCard.classList.add('dependency-target');
+                }
+            });
+        }
+
+        function clearSelection() {
+            selectedActivity = null;
+            document.querySelectorAll('.activity-card').forEach(card => {
+                card.classList.remove('selected', 'dependency-source', 'dependency-target');
+            });
+        }
+
+        function openNewActivityModal() {
+            const modal = document.getElementById('activityModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = '➕ New Activity';
+            modalBody.innerHTML = createActivityForm({
+                id: '',
+                roles: [],
+                title: '',
+                description: '',
+                outcomes: [''],
+                dependencies: [],
+                usedBy: []
+            }, true);
+
+            modal.classList.add('show');
+        }
+
+        function openEditModal(activity) {
+            const modal = document.getElementById('activityModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = '✏️ Edit Activity';
+            modalBody.innerHTML = createActivityForm(activity, false);
+
+            modal.classList.add('show');
+        }
+
+        function createActivityForm(activity, isNew) {
+            let html = `
+                <div class="form-group">
+                    <label>Activity Title</label>
+                    <input type="text" id="activity-title" value="${activity.title}" placeholder="Enter activity title">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="activity-description" placeholder="Describe the activity and its purpose">${activity.description}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Roles</label>
+                    <div class="role-selector">
+            `;
+
+            ROLES.forEach(role => {
+                const checked = activity.roles.includes(role) ? 'checked' : '';
+                html += `
+                    <input type="checkbox" id="role-${role}" class="role-checkbox" value="${role}" ${checked}>
+                    <label for="role-${role}" class="role-checkbox-label">${role}</label>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Key Outcomes</label>
+                    <div class="outcomes-list" id="outcomes-list">
+            `;
+
+            activity.outcomes.forEach((outcome, idx) => {
+                html += `
+                    <div class="outcome-item">
+                        <input type="text" class="outcome-input" value="${outcome}" placeholder="Enter outcome">
+                        <button class="btn-small btn-danger" onclick="removeOutcome(this)">✕</button>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                    <button class="btn-small btn-add" onclick="addOutcome()">+ Add Outcome</button>
+                </div>
+            `;
+
+            if (!isNew) {
+                html += `
+                    <div class="form-group">
+                        <label>Input Dependencies</label>
+                        <div id="dependencies-list">
+                `;
+
+                activity.dependencies.forEach((depId, idx) => {
+                    html += createDependencySelector(depId, 'dependency');
+                });
+
+                html += `
+                        </div>
+                        <button class="btn-small btn-add" onclick="addDependency('dependency')">+ Add Dependency</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Output Dependencies (Used By)</label>
+                        <div id="usedby-list">
+                `;
+
+                activity.usedBy.forEach((usedById, idx) => {
+                    html += createDependencySelector(usedById, 'usedby');
+                });
+
+                html += `
+                        </div>
+                        <button class="btn-small btn-add" onclick="addDependency('usedby')">+ Add Used By</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="form-group">
+                        <label>Sprint</label>
+                        <select id="activity-sprint">
+                `;
+                data.sprints.forEach((sprint, idx) => {
+                    html += `<option value="${idx}">${sprint.name} - ${sprint.subtitle}</option>`;
+                });
+                html += `
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Layer</label>
+                        <select id="activity-layer">
+                            <option value="art">ART Layer</option>
+                            <option value="team">Team Layer</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            html += `<div class="modal-actions">`;
+            
+            if (isNew) {
+                html += `
+                    <button class="btn btn-success" onclick="saveNewActivity()">💾 Create Activity</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">✕ Cancel</button>
+                `;
+            } else {
+                html += `
+                    <button class="btn btn-success" onclick="saveActivityChanges('${activity.id}')">💾 Save Changes</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">✕ Cancel</button>
+                `;
+            }
+
+            html += `</div>`;
+
+            if (!isNew) {
+                html += `
+                    <div class="delete-section">
+                        <h3>⚠️ Danger Zone</h3>
+                        <p>Deleting this activity will remove it permanently and update all dependent activities.</p>
+                        <button class="btn btn-danger" onclick="confirmDeleteActivity('${activity.id}'); event.stopPropagation();">🗑️ Delete Activity</button>
+                    </div>
+                `;
+            }
+
+            return html;
+        }
+
+        function createDependencySelector(selectedId, type) {
+            const options = Object.keys(allActivities)
+                .filter(id => id !== selectedActivity)
+                .map(id => {
+                    const a = allActivities[id];
+                    const selected = id === selectedId ? 'selected' : '';
+                    return `<option value="${id}" ${selected}>${a.title} (${a.roles.join(', ')})</option>`;
+                }).join('');
+
+            return `
+                <div class="dependency-item">
+                    <select class="${type}-select">
+                        <option value="">-- Select Activity --</option>
+                        ${options}
+                    </select>
+                    <button class="btn-small btn-danger" onclick="removeDependencyItem(this)">✕</button>
+                </div>
+            `;
+        }
+
+        function addOutcome() {
+            const list = document.getElementById('outcomes-list');
+            const newItem = document.createElement('div');
+            newItem.className = 'outcome-item';
+            newItem.innerHTML = `
+                <input type="text" class="outcome-input" placeholder="Enter outcome">
+                <button class="btn-small btn-danger" onclick="removeOutcome(this)">✕</button>
+            `;
+            list.appendChild(newItem);
+        }
+
+        function removeOutcome(button) {
+            const list = document.getElementById('outcomes-list');
+            if (list.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+
+        function addDependency(type) {
+            const list = document.getElementById(`${type === 'dependency' ? 'dependencies' : 'usedby'}-list`);
+            const newItem = document.createElement('div');
+            newItem.innerHTML = createDependencySelector('', type);
+            list.appendChild(newItem.firstElementChild);
+        }
+
+        function removeDependencyItem(button) {
+            button.parentElement.remove();
+        }
+
+        function saveNewActivity() {
+            const title = document.getElementById('activity-title').value.trim();
+            const description = document.getElementById('activity-description').value.trim();
+            const sprintIndex = parseInt(document.getElementById('activity-sprint').value);
+            const layer = document.getElementById('activity-layer').value;
+
+            if (!title || !description) {
+                alert('Please fill in title and description');
+                return;
+            }
+
+            const roles = Array.from(document.querySelectorAll('.role-checkbox:checked')).map(cb => cb.value);
+            if (roles.length === 0) {
+                alert('Please select at least one role');
+                return;
+            }
+
+            const outcomes = Array.from(document.querySelectorAll('.outcome-input'))
+                .map(input => input.value.trim())
+                .filter(val => val !== '');
+            
+            if (outcomes.length === 0) {
+                alert('Please add at least one outcome');
+                return;
+            }
+
+            const newId = `s${sprintIndex + 1}-${roles[0].toLowerCase()}-${Date.now()}`;
+            const newActivity = {
+                id: newId,
+                title,
+                description,
+                roles,
+                outcomes,
+                dependencies: [],
+                usedBy: []
+            };
+
+            const targetArray = layer === 'art' ? 
+                data.sprints[sprintIndex].artActivities : 
+                data.sprints[sprintIndex].teamActivities;
+            
+            targetArray.push(newActivity);
+            allActivities[newId] = newActivity;
+
+            closeModal();
+            renderTimeline();
+            showSaveIndicator();
+        }
+
+        function saveActivityChanges(activityId) {
+            const activity = allActivities[activityId];
+            if (!activity) return;
+
+            const title = document.getElementById('activity-title').value.trim();
+            const description = document.getElementById('activity-description').value.trim();
+
+            if (!title || !description) {
+                alert('Please fill in title and description');
+                return;
+            }
+
+            const roles = Array.from(document.querySelectorAll('.role-checkbox:checked')).map(cb => cb.value);
+            if (roles.length === 0) {
+                alert('Please select at least one role');
+                return;
+            }
+
+            const outcomes = Array.from(document.querySelectorAll('.outcome-input'))
+                .map(input => input.value.trim())
+                .filter(val => val !== '');
+            
+            if (outcomes.length === 0) {
+                alert('Please add at least one outcome');
+                return;
+            }
+
+            activity.title = title;
+            activity.description = description;
+            activity.roles = roles;
+            activity.outcomes = outcomes;
+
+            const dependencySelects = document.querySelectorAll('.dependency-select');
+            const newDependencies = Array.from(dependencySelects)
+                .map(select => select.value)
+                .filter(val => val !== '');
+            
+            const oldDependencies = [...activity.dependencies];
+            activity.dependencies = newDependencies;
+
+            oldDependencies.forEach(oldDepId => {
+                if (!newDependencies.includes(oldDepId) && allActivities[oldDepId]) {
+                    const oldActivity = allActivities[oldDepId];
+                    oldActivity.usedBy = oldActivity.usedBy.filter(id => id !== activityId);
+                }
+            });
+
+            newDependencies.forEach(depId => {
+                if (!oldDependencies.includes(depId) && allActivities[depId]) {
+                    const depActivity = allActivities[depId];
+                    if (!depActivity.usedBy.includes(activityId)) {
+                        depActivity.usedBy.push(activityId);
+                    }
+                }
+            });
+
+            const usedBySelects = document.querySelectorAll('.usedby-select');
+            const newUsedBy = Array.from(usedBySelects)
+                .map(select => select.value)
+                .filter(val => val !== '');
+            
+            const oldUsedBy = [...activity.usedBy];
+            activity.usedBy = newUsedBy;
+
+            oldUsedBy.forEach(oldUsedById => {
+                if (!newUsedBy.includes(oldUsedById) && allActivities[oldUsedById]) {
+                    const oldActivity = allActivities[oldUsedById];
+                    oldActivity.dependencies = oldActivity.dependencies.filter(id => id !== activityId);
+                }
+            });
+
+            newUsedBy.forEach(usedById => {
+                if (!oldUsedBy.includes(usedById) && allActivities[usedById]) {
+                    const usedByActivity = allActivities[usedById];
+                    if (!usedByActivity.dependencies.includes(activityId)) {
+                        usedByActivity.dependencies.push(activityId);
+                    }
+                }
+            });
+
+            closeModal();
+            renderTimeline();
+            clearSelection();
+            showSaveIndicator();
+        }
+
+        function confirmDeleteActivity(activityId) {
+            const activity = allActivities[activityId];
+            if (!activity) return;
+
+            const confirmed = confirm(
+                `Are you sure you want to delete "${activity.title}"?\n\n` +
+                `This will:\n` +
+                `- Remove the activity permanently\n` +
+                `- Update ${activity.dependencies.length} activities that this depends on\n` +
+                `- Update ${activity.usedBy.length} activities that depend on this\n\n` +
+                `This action cannot be undone.`
+            );
+
+            if (confirmed) {
+                deleteActivity(activityId);
+            }
+        }
+
+        function deleteActivity(activityId) {
+            const activity = allActivities[activityId];
+            if (!activity) return;
+
+            activity.dependencies.forEach(depId => {
+                if (allActivities[depId]) {
+                    allActivities[depId].usedBy = allActivities[depId].usedBy.filter(id => id !== activityId);
+                }
+            });
+
+            activity.usedBy.forEach(usedById => {
+                if (allActivities[usedById]) {
+                    allActivities[usedById].dependencies = allActivities[usedById].dependencies.filter(id => id !== activityId);
+                }
+            });
+
+            data.sprints.forEach(sprint => {
+                sprint.artActivities = sprint.artActivities.filter(a => a.id !== activityId);
+                sprint.teamActivities = sprint.teamActivities.filter(a => a.id !== activityId);
+            });
+
+            delete allActivities[activityId];
+
+            closeModal();
+            renderTimeline();
+            clearSelection();
+            showSaveIndicator();
+        }
+
+        function closeModal() {
+            document.getElementById('activityModal').classList.remove('show');
+            clearSelection();
+        }
+
+        function showDependencyMatrix() {
+            const modal = document.getElementById('matrixModal');
+            const matrixView = document.getElementById('matrixView');
+
+            const activityList = Object.values(allActivities);
+            
+            let html = `
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+            `;
+
+            activityList.forEach(activity => {
+                html += `<th style="writing-mode: vertical-rl; transform: rotate(180deg);">${activity.title}</th>`;
+            });
+
+            html += `
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            activityList.forEach(rowActivity => {
+                html += `<tr><td>${rowActivity.title}</td>`;
+                
+                activityList.forEach(colActivity => {
+                    if (rowActivity.id === colActivity.id) {
+                        html += `<td class="matrix-cell-self">-</td>`;
+                    } else if (rowActivity.dependencies.includes(colActivity.id)) {
+                        html += `<td class="matrix-cell-has-dep">✓</td>`;
+                    } else {
+                        html += `<td></td>`;
+                    }
+                });
+
+                html += `</tr>`;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            matrixView.innerHTML = html;
+            modal.classList.add('show');
+        }
+
+        function closeMatrixModal() {
+            document.getElementById('matrixModal').classList.remove('show');
+        }
+
+        let selectedRoles = new Set();
+
+        function filterRole(role) {
+            const button = event.target;
+            
+            if (role === 'all') {
+                selectedRoles.clear();
+                document.querySelectorAll('.controls .btn-secondary').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                button.classList.add('active');
+            } else {
+                document.querySelector('.controls .btn-secondary').classList.remove('active');
+                
+                if (selectedRoles.has(role)) {
+                    selectedRoles.delete(role);
+                    button.classList.remove('active');
+                } else {
+                    selectedRoles.add(role);
+                    button.classList.add('active');
+                }
+                
+                if (selectedRoles.size === 0) {
+                    document.querySelector('.controls .btn-secondary').classList.add('active');
+                }
+            }
+
+            document.querySelectorAll('.activity-card').forEach(card => {
+                const activityId = card.dataset.id;
+                const activity = allActivities[activityId];
+                
+                if (selectedRoles.size === 0) {
+                    card.classList.remove('hidden');
+                } else {
+                    const hasSelectedRole = activity.roles.some(r => selectedRoles.has(r));
+                    if (hasSelectedRole) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function saveToFile() {
+            const dataToSave = {
+                version: "1.0",
+                exportDate: new Date().toISOString(),
+                sprints: data.sprints
+            };
+
+            const jsonStr = JSON.stringify(dataToSave, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pi-preparation-plan-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            const indicator = document.getElementById('saveIndicator');
+            indicator.textContent = '✓ Saved to File';
+            showSaveIndicator();
+            setTimeout(() => {
+                indicator.textContent = '✓ Changes Saved';
+            }, 2100);
+        }
+
+        function loadFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const loadedData = JSON.parse(e.target.result);
+                    
+                    if (!loadedData.sprints || !Array.isArray(loadedData.sprints)) {
+                        alert('Invalid file format: Missing or invalid sprints data');
+                        return;
+                    }
+
+                    const isValid = loadedData.sprints.every(sprint => 
+                        sprint.name && 
+                        sprint.subtitle && 
+                        Array.isArray(sprint.artActivities) && 
+                        Array.isArray(sprint.teamActivities)
+                    );
+
+                    if (!isValid) {
+                        alert('Invalid file format: Sprint data is incomplete');
+                        return;
+                    }
+
+                    const confirmed = confirm(
+                        `Load data from file?\n\n` +
+                        `This will replace your current plan with:\n` +
+                        `- ${loadedData.sprints.length} sprints\n` +
+                        `- ${loadedData.sprints.reduce((sum, s) => sum + s.artActivities.length + s.teamActivities.length, 0)} total activities\n\n` +
+                        `Current data will be lost. Continue?`
+                    );
+
+                    if (confirmed) {
+                        data.sprints = loadedData.sprints;
+                        collectAllActivities();
+                        renderTimeline();
+                        clearSelection();
+                        selectedRoles.clear();
+                        document.querySelectorAll('.controls .btn-secondary').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        document.querySelector('.controls .btn-secondary').classList.add('active');
+                        
+                        const indicator = document.getElementById('saveIndicator');
+                        indicator.textContent = '✓ Loaded from File';
+                        indicator.style.background = '#667eea';
+                        showSaveIndicator();
+                        setTimeout(() => {
+                            indicator.textContent = '✓ Changes Saved';
+                            indicator.style.background = '#28a745';
+                        }, 2100);
+                    }
+                } catch (error) {
+                    alert(`Error loading file: ${error.message}\n\nPlease ensure the file is a valid PI Preparation Plan JSON file.`);
+                    console.error('Load error:', error);
+                }
+            };
+            reader.readAsText(file);
+            
+            event.target.value = '';
+        }
+
+        init();
+    </script>
+</body>
+</html>
