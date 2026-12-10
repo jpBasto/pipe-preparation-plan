@@ -210,3 +210,140 @@ def test_print_uses_light_theme(app):
     assert app.js("document.documentElement.dataset.theme") is None
     app.js("window.dispatchEvent(new Event('afterprint'))")
     assert app.js("document.documentElement.dataset.theme") == "dark"
+
+
+# ---------- Starting over ----------
+
+def test_new_plan_keeps_sprints_and_can_be_undone(app):
+    app.page.click("text=New plan")
+    assert app.activity_count() == 0
+    assert app.js("data.sprints.map(s => s.name)") == [f"Sprint {i}" for i in range(1, 7)]
+    app.page.click("#toastAction")
+    assert app.activity_count() == 42
+
+
+# ---------- Drag and drop ----------
+
+def _drop_before(app, source_id, target_id):
+    target = app.card(target_id).bounding_box()
+    app.card(source_id).drag_to(app.card(target_id), target_position={"x": target["width"] / 2, "y": 4})
+
+
+def test_drag_to_a_position_in_another_sprint(app):
+    _drop_before(app, "s1-pm-1", "s2-pm-1")
+    assert app.ids(1, "art")[:3] == ["s2-bo-1", "s1-pm-1", "s2-pm-1"]
+    assert "s1-pm-1" not in app.ids(0, "art")
+
+
+def test_drag_to_reorder_within_a_sprint(app):
+    _drop_before(app, "s1-rte-1", "s1-bo-1")
+    assert app.ids(0, "art") == ["s1-rte-1", "s1-bo-1", "s1-pm-1", "s1-arch-1"]
+
+
+def test_dropping_in_place_changes_nothing(app):
+    _drop_before(app, "s1-pm-1", "s1-arch-1")  # already right above it
+    assert app.ids(0, "art") == ["s1-bo-1", "s1-pm-1", "s1-arch-1", "s1-rte-1"]
+    assert not app.page.is_visible("#fileStatus")
+
+
+def test_touch_press_and_hold_then_drag(touch_app):
+    app = touch_app
+    cdp = app.page.context.new_cdp_session(app.page)
+    src = app.card("s1-rte-1").bounding_box()
+    dst = app.card("s2-arch-1").bounding_box()
+    sx, sy = src["x"] + src["width"] / 2, src["y"] + src["height"] / 2
+    tx, ty = dst["x"] + dst["width"] / 2, dst["y"] + 6
+
+    def touch(kind, x, y):
+        points = [] if kind == "touchEnd" else [{"x": x, "y": y}]
+        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+
+    touch("touchStart", sx, sy)
+    app.page.wait_for_timeout(500)  # press and hold
+    assert app.js("draggedActivity") == "s1-rte-1"
+    steps = 12
+    for i in range(1, steps + 1):
+        touch("touchMove", sx + (tx - sx) * i / steps, sy + (ty - sy) * i / steps)
+    assert app.page.locator(".drag-ghost").count() == 1
+    assert app.page.locator(".drop-indicator").count() == 1
+    touch("touchEnd", tx, ty)
+    assert app.ids(1, "art") == ["s2-bo-1", "s2-pm-1", "s1-rte-1", "s2-arch-1", "s2-rte-1"]
+    assert app.page.locator(".drag-ghost").count() == 0
+    assert app.js("selectedActivity") is None  # the long press did not also select the card
+
+
+def test_touch_swipe_scrolls_instead_of_dragging(touch_app):
+    app = touch_app
+    cdp = app.page.context.new_cdp_session(app.page)
+    box = app.card("s1-rte-1").bounding_box()
+    x, y = box["x"] + 40, box["y"] + 40
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y - 80}]})
+    app.page.wait_for_timeout(500)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert app.js("draggedActivity") is None
+    assert app.ids(0, "art")[-1] == "s1-rte-1"
+
+
+# ---------- Form errors ----------
+
+def test_form_problems_show_in_the_dialog(app):
+    app.page.click("text=New activity")
+    app.page.click("text=Create activity")  # a pop-up here would fail the test
+    for name in ["title", "description", "roles", "outcomes"]:
+        assert app.page.is_visible(f"#error-{name}")
+    assert app.js("document.activeElement.id") == "activity-title"
+    app.page.fill("#activity-title", "Something")
+    assert not app.page.is_visible("#error-title")
+    assert app.page.is_visible("#activity-title")
+
+
+def test_bad_file_shows_a_notice(app, write_plan):
+    path = write_plan({"hello": "world"}, "not-a-plan.json")
+    app.page.set_input_files("#fileInput", path)
+    app.page.wait_for_function("document.getElementById('toast').classList.contains('toast-warning')")
+    assert "not-a-plan.json" in app.page.inner_text("#toastMessage")
+    assert app.activity_count() == 42
+
+
+# ---------- Keyboard in dialogs ----------
+
+def test_tab_stays_inside_the_dialog_and_focus_returns(app):
+    app.card("s2-pm-1").focus()
+    app.page.keyboard.press("Tab")  # the card's edit button
+    app.page.keyboard.press("Enter")
+    assert app.page.is_visible("#activityModal")
+    inside = "document.getElementById('activityModal').contains(document.activeElement)"
+    for _ in range(60):
+        app.page.keyboard.press("Tab")
+        assert app.js(inside)
+    app.page.keyboard.press("Shift+Tab")
+    assert app.js(inside)
+    app.page.keyboard.press("Escape")
+    assert app.js("document.activeElement.dataset.id") == "s2-pm-1"
+
+
+def test_roles_can_be_chosen_with_the_keyboard(app):
+    app.page.click("text=New activity")
+    app.page.focus("#role-PM")
+    app.page.keyboard.press("Space")
+    assert app.js("document.getElementById('role-PM').checked")
+
+
+def test_focus_returns_to_matrix_button(app):
+    app.page.click("text=Dependency matrix")
+    app.page.keyboard.press("Escape")
+    assert app.js("document.activeElement.textContent.trim()") == "Dependency matrix"
+
+
+def test_buttons_work_right_after_a_touch_drag(touch_app):
+    app = touch_app
+    cdp = app.page.context.new_cdp_session(app.page)
+    box = app.card("s1-rte-1").bounding_box()
+    x, y = box["x"] + 60, box["y"] + 40
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    app.page.wait_for_timeout(450)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + 300, "y": y}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    app.page.click("text=New activity", timeout=3000)
+    assert app.page.is_visible("#activityModal")

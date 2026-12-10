@@ -12,7 +12,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_FILE = ROOT / "PIPE_preparation-AI generated data.json"
+SAMPLE_FILE = ROOT / "PIPE_preparation-sample-plan.json"
 EMPTY_FILE = ROOT / "PIPE_preparation-plan-EMPTY.json"
 
 
@@ -68,13 +68,20 @@ class PageHelper:
             "document.getElementById('toastMessage').textContent.startsWith('Loaded')"
         )
 
+    def ids(self, sprint, layer):
+        key = "artActivities" if layer == "art" else "teamActivities"
+        return self.js(f"data.sprints[{sprint}].{key}.map(a => a.id)")
+
     def reload(self):
         self.page.reload()
         self.page.wait_for_selector(".activity-card, .swimlane")
 
 
-def _new_page(browser, url, init_script=None):
-    context = browser.new_context(viewport={"width": 1600, "height": 900}, accept_downloads=True)
+def _new_page(browser, url, init_script=None, touch=False):
+    # Touch tests use a taller window, like a tablet held upright, so the
+    # cards they drag are on screen.
+    viewport = {"width": 1600, "height": 1400 if touch else 900}
+    context = browser.new_context(viewport=viewport, accept_downloads=True, has_touch=touch)
     if init_script:
         context.add_init_script(init_script)
     page = context.new_page()
@@ -91,6 +98,14 @@ def _new_page(browser, url, init_script=None):
 @pytest.fixture
 def app(browser, page_url):
     context, helper = _new_page(browser, page_url)
+    yield helper
+    assert helper.errors == [], f"Page errors: {helper.errors}"
+    context.close()
+
+
+@pytest.fixture
+def touch_app(browser, page_url):
+    context, helper = _new_page(browser, page_url, touch=True)
     yield helper
     assert helper.errors == [], f"Page errors: {helper.errors}"
     context.close()
