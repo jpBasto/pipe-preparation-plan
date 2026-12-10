@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PI Preparation Plan - Visual Dependency Map</title>
+    <script>
+        try {
+            if (localStorage.getItem('pi-theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (e) {}
+    </script>
     <style>
         :root {
             --bg: #f5f6f8;
@@ -25,6 +32,41 @@
             --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
             --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
             --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.18);
+            --accent-ring: rgba(47, 91, 211, 0.15);
+            --inverse-bg: #1d2125;
+            --inverse-fg: #ffffff;
+            --overlay: rgba(16, 24, 40, 0.45);
+            --danger-surface: #fffafa;
+            --danger-border: #f0c9cd;
+            color-scheme: light;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f1216;
+            --surface: #171b21;
+            --surface-alt: #1c2128;
+            --border: #2a3039;
+            --border-strong: #3a424d;
+            --text: #e6e9ee;
+            --text-muted: #a3adba;
+            --text-subtle: #78828f;
+            --accent: #4f7cec;
+            --accent-hover: #6b91f2;
+            --accent-soft: rgba(79, 124, 236, 0.16);
+            --accent-ring: rgba(79, 124, 236, 0.25);
+            --success: #4cc38a;
+            --success-soft: rgba(76, 195, 138, 0.13);
+            --danger: #f0707a;
+            --danger-soft: rgba(240, 112, 122, 0.13);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+            --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+            --inverse-bg: #e6e9ee;
+            --inverse-fg: #0f1216;
+            --overlay: rgba(0, 0, 0, 0.6);
+            --danger-surface: rgba(240, 112, 122, 0.06);
+            --danger-border: rgba(240, 112, 122, 0.35);
+            color-scheme: dark;
         }
 
         * {
@@ -92,6 +134,41 @@
             background: var(--surface-alt);
             border-color: var(--text-subtle);
         }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-alt);
+            border-color: var(--text-subtle);
+        }
+
+        .theme-toggle svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .theme-toggle .icon-sun { display: none; }
+        [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
         .repo-link svg {
             width: 16px;
@@ -183,9 +260,9 @@
 
         .btn.active,
         .btn-secondary.active {
-            background: var(--text);
-            color: #fff;
-            border-color: var(--text);
+            background: var(--inverse-bg);
+            color: var(--inverse-fg);
+            border-color: var(--inverse-bg);
         }
 
         /* Role filter pills: same palette as the card badges */
@@ -202,19 +279,28 @@
         }
 
         .controls .role-filter.active {
-            background: var(--role-fg);
+            background: var(--role-solid);
             color: #fff;
-            border-color: var(--role-fg);
+            border-color: var(--role-solid);
         }
 
-        .filter-BO         { --role-bg: #fdecea; --role-fg: #a1281c; --role-border: #f6d3cf; }
-        .filter-PO         { --role-bg: #fdf1e6; --role-fg: #9a4a0c; --role-border: #f5dcc4; }
-        .filter-PM         { --role-bg: #e9f1fd; --role-fg: #1d4f9c; --role-border: #cfdff7; }
-        .filter-Architect  { --role-bg: #f2ecfb; --role-fg: #5b3497; --role-border: #e0d3f3; }
-        .filter-RTE        { --role-bg: #e6f5f2; --role-fg: #0f6656; --role-border: #c9e8e1; }
-        .filter-SM         { --role-bg: #fbf4e0; --role-fg: #7d5a06; --role-border: #f0e2b6; }
-        .filter-TechLead   { --role-bg: #eef0f3; --role-fg: #3a4452; --role-border: #dbdfe5; }
-        .filter-Developers { --role-bg: #e8f4ee; --role-fg: #1f6b45; --role-border: #cbe5d7; }
+        .role-BO, .filter-BO                 { --role-bg: #fdecea; --role-fg: #a1281c; --role-border: #f6d3cf; --role-solid: #a1281c; }
+        .role-PO, .filter-PO                 { --role-bg: #fdf1e6; --role-fg: #9a4a0c; --role-border: #f5dcc4; --role-solid: #9a4a0c; }
+        .role-PM, .filter-PM                 { --role-bg: #e9f1fd; --role-fg: #1d4f9c; --role-border: #cfdff7; --role-solid: #1d4f9c; }
+        .role-Architect, .filter-Architect   { --role-bg: #f2ecfb; --role-fg: #5b3497; --role-border: #e0d3f3; --role-solid: #5b3497; }
+        .role-RTE, .filter-RTE               { --role-bg: #e6f5f2; --role-fg: #0f6656; --role-border: #c9e8e1; --role-solid: #0f6656; }
+        .role-SM, .filter-SM                 { --role-bg: #fbf4e0; --role-fg: #7d5a06; --role-border: #f0e2b6; --role-solid: #7d5a06; }
+        .role-TechLead, .filter-TechLead     { --role-bg: #eef0f3; --role-fg: #3a4452; --role-border: #dbdfe5; --role-solid: #3a4452; }
+        .role-Developers, .filter-Developers { --role-bg: #e8f4ee; --role-fg: #1f6b45; --role-border: #cbe5d7; --role-solid: #1f6b45; }
+
+        [data-theme="dark"] :is(.role-BO, .filter-BO)                 { --role-bg: rgba(229, 83, 69, 0.16);   --role-fg: #f5a39a; --role-border: rgba(229, 83, 69, 0.38);   --role-solid: #c8463a; }
+        [data-theme="dark"] :is(.role-PO, .filter-PO)                 { --role-bg: rgba(230, 126, 34, 0.16);  --role-fg: #f3b98a; --role-border: rgba(230, 126, 34, 0.38);  --role-solid: #b86514; }
+        [data-theme="dark"] :is(.role-PM, .filter-PM)                 { --role-bg: rgba(66, 133, 244, 0.16);  --role-fg: #9cbcf5; --role-border: rgba(66, 133, 244, 0.38);  --role-solid: #3569c9; }
+        [data-theme="dark"] :is(.role-Architect, .filter-Architect)   { --role-bg: rgba(155, 89, 182, 0.18);  --role-fg: #c9aff2; --role-border: rgba(155, 89, 182, 0.42);  --role-solid: #7c4fc0; }
+        [data-theme="dark"] :is(.role-RTE, .filter-RTE)               { --role-bg: rgba(26, 188, 156, 0.14);  --role-fg: #7fd6c3; --role-border: rgba(26, 188, 156, 0.36);  --role-solid: #13806b; }
+        [data-theme="dark"] :is(.role-SM, .filter-SM)                 { --role-bg: rgba(243, 156, 18, 0.14);  --role-fg: #ecd078; --role-border: rgba(243, 156, 18, 0.36);  --role-solid: #9c7409; }
+        [data-theme="dark"] :is(.role-TechLead, .filter-TechLead)     { --role-bg: rgba(160, 170, 185, 0.14); --role-fg: #c3cad4; --role-border: rgba(160, 170, 185, 0.32); --role-solid: #56606e; }
+        [data-theme="dark"] :is(.role-Developers, .filter-Developers) { --role-bg: rgba(46, 160, 100, 0.15);  --role-fg: #8fd6ae; --role-border: rgba(46, 160, 100, 0.38);  --role-solid: #24814f; }
 
         .legend {
             display: none;
@@ -250,9 +336,9 @@
             cursor: pointer;
             user-select: none;
             transition: background 0.15s ease;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
             padding: 12px 20px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
@@ -266,7 +352,7 @@
         .swimlane-header::before {
             content: "";
             width: 3px;
-            height: 14px;
+            height: 16px;
             border-radius: 2px;
             background: var(--accent);
         }
@@ -281,6 +367,7 @@
         }
 
         .swimlane-count {
+            font-size: 12px;
             font-weight: 500;
             letter-spacing: 0;
             text-transform: none;
@@ -382,6 +469,9 @@
 
         .activity-card:hover .edit-icon {
             opacity: 1;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
         }
 
         .activity-card[data-description]:hover::after {
@@ -390,8 +480,8 @@
             left: 50%;
             bottom: calc(100% + 8px);
             transform: translateX(-50%);
-            background: #1d2125;
-            color: #fff;
+            background: var(--inverse-bg);
+            color: var(--inverse-fg);
             padding: 8px 12px;
             border-radius: var(--radius);
             font-size: 12px;
@@ -412,7 +502,7 @@
             bottom: calc(100% + 2px);
             transform: translateX(-50%);
             border: 6px solid transparent;
-            border-top-color: #1d2125;
+            border-top-color: var(--inverse-bg);
             z-index: 1001;
             pointer-events: none;
         }
@@ -424,7 +514,7 @@
 
         .activity-card.selected {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px rgba(47, 91, 211, 0.15), var(--shadow-md);
+            box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px var(--accent-ring), var(--shadow-md);
             z-index: 5;
         }
 
@@ -460,17 +550,11 @@
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.01em;
-            border: 1px solid transparent;
+            background: var(--role-bg);
+            color: var(--role-fg);
+            border: 1px solid var(--role-border);
         }
 
-        .role-BO         { background: #fdecea; color: #a1281c; border-color: #f6d3cf; }
-        .role-PO         { background: #fdf1e6; color: #9a4a0c; border-color: #f5dcc4; }
-        .role-PM         { background: #e9f1fd; color: #1d4f9c; border-color: #cfdff7; }
-        .role-Architect  { background: #f2ecfb; color: #5b3497; border-color: #e0d3f3; }
-        .role-RTE        { background: #e6f5f2; color: #0f6656; border-color: #c9e8e1; }
-        .role-SM         { background: #fbf4e0; color: #7d5a06; border-color: #f0e2b6; }
-        .role-TechLead   { background: #eef0f3; color: #3a4452; border-color: #dbdfe5; }
-        .role-Developers { background: #e8f4ee; color: #1f6b45; border-color: #cbe5d7; }
 
         .activity-title {
             font-size: 13px;
@@ -561,9 +645,9 @@
             pointer-events: none;
         }
 
-        .edit-icon:hover {
-            color: var(--accent);
-            border-color: var(--accent);
+        .activity-card .edit-icon:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
         }
 
         /* Modals */
@@ -571,7 +655,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(16, 24, 40, 0.45);
+            background: var(--overlay);
             z-index: 2000;
             align-items: center;
             justify-content: center;
@@ -704,9 +788,9 @@
         }
 
         .role-checkbox:checked + .role-checkbox-label {
-            border-color: var(--text);
-            background: var(--text);
-            color: #fff;
+            border-color: var(--inverse-bg);
+            background: var(--inverse-bg);
+            color: var(--inverse-fg);
         }
 
         .outcomes-list .outcome-item {
@@ -797,8 +881,8 @@
             bottom: 24px;
             right: 24px;
             padding: 10px 16px;
-            background: #1d2125;
-            color: #fff;
+            background: var(--inverse-bg);
+            color: var(--inverse-fg);
             border-radius: var(--radius);
             box-shadow: var(--shadow-md);
             font-size: 13px;
@@ -834,9 +918,9 @@
         .delete-section {
             margin-top: 24px;
             padding: 16px;
-            border: 1px solid #f0c9cd;
+            border: 1px solid var(--danger-border);
             border-radius: var(--radius);
-            background: #fffafa;
+            background: var(--danger-surface);
         }
 
         .delete-section h3 {
@@ -940,10 +1024,16 @@
                 <h1>PI Preparation Plan</h1>
                 <p>6-sprint activity map across ART and Team layers</p>
             </div>
-            <a class="repo-link" href="https://github.com/jpBasto/pipe-preparation-plan" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-                <span>View on GitHub</span>
-            </a>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch to dark mode">
+                    <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 1.2a.75.75 0 0 1 .17.81 5.5 5.5 0 0 0 4.22 7.48.75.75 0 0 1 .4 1.3A7 7 0 1 1 8.79 1.03a.75.75 0 0 1 .81.17zM7.6 2.7a5.5 5.5 0 1 0 5.06 8.37A7 7 0 0 1 7.6 2.7z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13zM2.34 2.34a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06L2.34 3.4a.75.75 0 0 1 0-1.06zm9.2 9.2a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06zM0 8a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H.75A.75.75 0 0 1 0 8zm13 0a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5A.75.75 0 0 1 13 8zM2.34 13.66a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 0 1 1.06 1.06L3.4 13.66a.75.75 0 0 1-1.06 0zm9.2-9.2a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0z"/></svg>
+                </button>
+                <a class="repo-link" href="https://github.com/jpBasto/pipe-preparation-plan" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    <span>View on GitHub</span>
+                </a>
+            </div>
         </div>
         
         <div class="controls">
@@ -958,15 +1048,15 @@
             </div>
             <div class="control-section filter-group">
                 <span class="filter-label">Roles</span>
-                <button class="btn btn-secondary active" onclick="filterRole('all')">All</button>
-                <button class="btn btn-secondary role-filter filter-BO" onclick="filterRole('BO')">BO</button>
-                <button class="btn btn-secondary role-filter filter-PO" onclick="filterRole('PO')">PO</button>
-                <button class="btn btn-secondary role-filter filter-PM" onclick="filterRole('PM')">PM</button>
-                <button class="btn btn-secondary role-filter filter-Architect" onclick="filterRole('Architect')">Architect</button>
-                <button class="btn btn-secondary role-filter filter-RTE" onclick="filterRole('RTE')">RTE</button>
-                <button class="btn btn-secondary role-filter filter-SM" onclick="filterRole('SM')">SM</button>
-                <button class="btn btn-secondary role-filter filter-TechLead" onclick="filterRole('TechLead')">Tech Lead</button>
-                <button class="btn btn-secondary role-filter filter-Developers" onclick="filterRole('Developers')">Developers</button>
+                <button class="btn btn-secondary active" data-role="all" onclick="filterRole('all')">All</button>
+                <button class="btn btn-secondary role-filter filter-BO" data-role="BO" onclick="filterRole('BO')">BO</button>
+                <button class="btn btn-secondary role-filter filter-PO" data-role="PO" onclick="filterRole('PO')">PO</button>
+                <button class="btn btn-secondary role-filter filter-PM" data-role="PM" onclick="filterRole('PM')">PM</button>
+                <button class="btn btn-secondary role-filter filter-Architect" data-role="Architect" onclick="filterRole('Architect')">Architect</button>
+                <button class="btn btn-secondary role-filter filter-RTE" data-role="RTE" onclick="filterRole('RTE')">RTE</button>
+                <button class="btn btn-secondary role-filter filter-SM" data-role="SM" onclick="filterRole('SM')">SM</button>
+                <button class="btn btn-secondary role-filter filter-TechLead" data-role="TechLead" onclick="filterRole('TechLead')">Tech Lead</button>
+                <button class="btn btn-secondary role-filter filter-Developers" data-role="Developers" onclick="filterRole('Developers')">Developers</button>
             </div>
         </div>
         
@@ -1432,6 +1522,22 @@
         };
 
         let allActivities = {};
+        let editingActivityId = null;
+
+        // Escape text before it goes into HTML, so quotes and tags in
+        // titles (or in a shared JSON file) can't break the page or run code.
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function cardElement(id) {
+            return document.querySelector(`.activity-card[data-id="${CSS.escape(id)}"]`);
+        }
         let selectedActivity = null;
         let currentFilter = 'all';
         let draggedActivity = null;
@@ -1455,7 +1561,27 @@
             return header;
         }
 
+        function updateThemeToggle() {
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            const btn = document.getElementById('themeToggle');
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+
+        function toggleTheme() {
+            const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+            if (dark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            try { localStorage.setItem('pi-theme', dark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeToggle();
+        }
+
         function init() {
+            updateThemeToggle();
             collectAllActivities();
             renderTimeline();
             setupDragAndDrop();
@@ -1494,7 +1620,7 @@
 
                 const header = document.createElement('div');
                 header.className = 'sprint-header';
-                header.innerHTML = `${sprint.name}<div class="sprint-subtitle">${sprint.subtitle}</div>`;
+                header.innerHTML = `${escapeHtml(sprint.name)}<div class="sprint-subtitle">${escapeHtml(sprint.subtitle)}</div>`;
                 column.appendChild(header);
 
                 const artSection = document.createElement('div');
@@ -1529,7 +1655,7 @@
 
                 const header = document.createElement('div');
                 header.className = 'sprint-header';
-                header.innerHTML = `${sprint.name}<div class="sprint-subtitle">${sprint.subtitle}</div>`;
+                header.innerHTML = `${escapeHtml(sprint.name)}<div class="sprint-subtitle">${escapeHtml(sprint.subtitle)}</div>`;
                 column.appendChild(header);
 
                 const teamSection = document.createElement('div');
@@ -1546,6 +1672,8 @@
             
             teamSwimlane.appendChild(teamContent);
             container.appendChild(teamSwimlane);
+
+            applyRoleFilter();
         }
 
         function createActivityCard(activity) {
@@ -1681,20 +1809,20 @@
             selectedActivity = activityId;
 
             const activity = allActivities[activityId];
-            const card = document.querySelector(`[data-id="${activityId}"]`);
+            const card = cardElement(activityId);
             if (card) {
                 card.classList.add('selected');
             }
 
             activity.dependencies.forEach(depId => {
-                const depCard = document.querySelector(`[data-id="${depId}"]`);
+                const depCard = cardElement(depId);
                 if (depCard) {
                     depCard.classList.add('dependency-source');
                 }
             });
 
             activity.usedBy.forEach(targetId => {
-                const targetCard = document.querySelector(`[data-id="${targetId}"]`);
+                const targetCard = cardElement(targetId);
                 if (targetCard) {
                     targetCard.classList.add('dependency-target');
                 }
@@ -1714,6 +1842,7 @@
             const modalBody = document.getElementById('modalBody');
 
             modalTitle.textContent = 'New activity';
+            editingActivityId = null;
             modalBody.innerHTML = createActivityForm({
                 id: '',
                 roles: [],
@@ -1733,6 +1862,7 @@
             const modalBody = document.getElementById('modalBody');
 
             modalTitle.textContent = 'Edit activity';
+            editingActivityId = activity.id;
             modalBody.innerHTML = createActivityForm(activity, false);
 
             modal.classList.add('show');
@@ -1742,12 +1872,12 @@
             let html = `
                 <div class="form-group">
                     <label>Activity Title</label>
-                    <input type="text" id="activity-title" value="${activity.title}" placeholder="Enter activity title">
+                    <input type="text" id="activity-title" value="${escapeHtml(activity.title)}" placeholder="Enter activity title">
                 </div>
 
                 <div class="form-group">
                     <label>Description</label>
-                    <textarea id="activity-description" placeholder="Describe the activity and its purpose">${activity.description}</textarea>
+                    <textarea id="activity-description" placeholder="Describe the activity and its purpose">${escapeHtml(activity.description)}</textarea>
                 </div>
 
                 <div class="form-group">
@@ -1775,7 +1905,7 @@
             activity.outcomes.forEach((outcome, idx) => {
                 html += `
                     <div class="outcome-item">
-                        <input type="text" class="outcome-input" value="${outcome}" placeholder="Enter outcome">
+                        <input type="text" class="outcome-input" value="${escapeHtml(outcome)}" placeholder="Enter outcome">
                         <button class="btn-small btn-danger" onclick="removeOutcome(this)">✕</button>
                     </div>
                 `;
@@ -1824,7 +1954,7 @@
                         <select id="activity-sprint">
                 `;
                 data.sprints.forEach((sprint, idx) => {
-                    html += `<option value="${idx}">${sprint.name} - ${sprint.subtitle}</option>`;
+                    html += `<option value="${idx}">${escapeHtml(sprint.name)} - ${escapeHtml(sprint.subtitle)}</option>`;
                 });
                 html += `
                         </select>
@@ -1849,7 +1979,7 @@
                 `;
             } else {
                 html += `
-                    <button class="btn btn-success" onclick="saveActivityChanges('${activity.id}')">Save changes</button>
+                    <button class="btn btn-success" onclick="saveActivityChanges(editingActivityId)">Save changes</button>
                     <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
                 `;
             }
@@ -1861,7 +1991,7 @@
                     <div class="delete-section">
                         <h3>Delete activity</h3>
                         <p>Deleting this activity will remove it permanently and update all dependent activities.</p>
-                        <button class="btn btn-danger" onclick="confirmDeleteActivity('${activity.id}'); event.stopPropagation();">Delete activity</button>
+                        <button class="btn btn-danger" onclick="confirmDeleteActivity(editingActivityId); event.stopPropagation();">Delete activity</button>
                     </div>
                 `;
             }
@@ -1871,11 +2001,11 @@
 
         function createDependencySelector(selectedId, type) {
             const options = Object.keys(allActivities)
-                .filter(id => id !== selectedActivity)
+                .filter(id => id !== editingActivityId)
                 .map(id => {
                     const a = allActivities[id];
                     const selected = id === selectedId ? 'selected' : '';
-                    return `<option value="${id}" ${selected}>${a.title} (${a.roles.join(', ')})</option>`;
+                    return `<option value="${escapeHtml(id)}" ${selected}>${escapeHtml(a.title)} (${escapeHtml(a.roles.join(', '))})</option>`;
                 }).join('');
 
             return `
@@ -2002,7 +2132,7 @@
             const dependencySelects = document.querySelectorAll('.dependency-select');
             const newDependencies = Array.from(dependencySelects)
                 .map(select => select.value)
-                .filter(val => val !== '');
+                .filter(val => val !== '' && val !== activityId);
             
             const oldDependencies = [...activity.dependencies];
             activity.dependencies = newDependencies;
@@ -2026,7 +2156,7 @@
             const usedBySelects = document.querySelectorAll('.usedby-select');
             const newUsedBy = Array.from(usedBySelects)
                 .map(select => select.value)
-                .filter(val => val !== '');
+                .filter(val => val !== '' && val !== activityId);
             
             const oldUsedBy = [...activity.usedBy];
             activity.usedBy = newUsedBy;
@@ -2119,7 +2249,7 @@
             `;
 
             activityList.forEach(activity => {
-                html += `<th style="writing-mode: vertical-rl; transform: rotate(180deg);">${activity.title}</th>`;
+                html += `<th style="writing-mode: vertical-rl; transform: rotate(180deg);">${escapeHtml(activity.title)}</th>`;
             });
 
             html += `
@@ -2129,7 +2259,7 @@
             `;
 
             activityList.forEach(rowActivity => {
-                html += `<tr><td>${rowActivity.title}</td>`;
+                html += `<tr><td>${escapeHtml(rowActivity.title)}</td>`;
                 
                 activityList.forEach(colActivity => {
                     if (rowActivity.id === colActivity.id) {
@@ -2159,45 +2289,34 @@
 
         let selectedRoles = new Set();
 
-        function filterRole(role) {
-            const button = event.target;
-            
+        function filterRole(role, button) {
             if (role === 'all') {
                 selectedRoles.clear();
-                document.querySelectorAll('.controls .btn-secondary').forEach(btn => {
-                    btn.classList.remove('active');
-                });
-                button.classList.add('active');
+            } else if (selectedRoles.has(role)) {
+                selectedRoles.delete(role);
             } else {
-                document.querySelector('.controls .btn-secondary').classList.remove('active');
-                
-                if (selectedRoles.has(role)) {
-                    selectedRoles.delete(role);
-                    button.classList.remove('active');
-                } else {
-                    selectedRoles.add(role);
-                    button.classList.add('active');
-                }
-                
-                if (selectedRoles.size === 0) {
-                    document.querySelector('.controls .btn-secondary').classList.add('active');
-                }
+                selectedRoles.add(role);
             }
+            updateRoleButtons();
+            applyRoleFilter();
+        }
 
+        function updateRoleButtons() {
+            document.querySelectorAll('.controls [data-role]').forEach(btn => {
+                const role = btn.dataset.role;
+                const on = role === 'all' ? selectedRoles.size === 0 : selectedRoles.has(role);
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', String(on));
+            });
+        }
+
+        // Called after every redraw so the filter keeps working after edits.
+        function applyRoleFilter() {
             document.querySelectorAll('.activity-card').forEach(card => {
-                const activityId = card.dataset.id;
-                const activity = allActivities[activityId];
-                
-                if (selectedRoles.size === 0) {
-                    card.classList.remove('hidden');
-                } else {
-                    const hasSelectedRole = activity.roles.some(r => selectedRoles.has(r));
-                    if (hasSelectedRole) {
-                        card.classList.remove('hidden');
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                }
+                const activity = allActivities[card.dataset.id];
+                const visible = selectedRoles.size === 0 ||
+                    (activity && activity.roles.some(r => selectedRoles.has(r)));
+                card.classList.toggle('hidden', !visible);
             });
         }
 
@@ -2236,6 +2355,39 @@
             }, 2100);
         }
 
+        // Clean up a plan read from a file: make sure every field has the right
+        // type and drop links that point to activities that don't exist.
+        function normalizeSprints(sprints) {
+            const toText = v => (v === null || v === undefined) ? '' : String(v);
+            const toList = v => Array.isArray(v) ? v.map(toText).filter(x => x !== '') : [];
+            const seen = new Set();
+            const clean = sprints.map(sprint => {
+                const cleanLayer = list => (Array.isArray(list) ? list : [])
+                    .filter(a => a && typeof a === 'object')
+                    .map(a => ({
+                        id: toText(a.id),
+                        roles: toList(a.roles),
+                        title: toText(a.title),
+                        description: toText(a.description),
+                        outcomes: toList(a.outcomes),
+                        dependencies: toList(a.dependencies),
+                        usedBy: toList(a.usedBy)
+                    }))
+                    .filter(a => a.id && !seen.has(a.id) && seen.add(a.id));
+                return {
+                    name: toText(sprint.name),
+                    subtitle: toText(sprint.subtitle),
+                    artActivities: cleanLayer(sprint.artActivities),
+                    teamActivities: cleanLayer(sprint.teamActivities)
+                };
+            });
+            clean.forEach(sprint => [...sprint.artActivities, ...sprint.teamActivities].forEach(a => {
+                a.dependencies = [...new Set(a.dependencies)].filter(id => id !== a.id && seen.has(id));
+                a.usedBy = [...new Set(a.usedBy)].filter(id => id !== a.id && seen.has(id));
+            }));
+            return clean;
+        }
+
         function loadFromFile(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2271,23 +2423,23 @@
                     );
 
                     if (confirmed) {
-                        data.sprints = loadedData.sprints;
+                        data.sprints = normalizeSprints(loadedData.sprints);
                         collectAllActivities();
                         renderTimeline();
                         clearSelection();
                         selectedRoles.clear();
-                        document.querySelectorAll('.controls .btn-secondary').forEach(btn => {
-                            btn.classList.remove('active');
-                        });
-                        document.querySelector('.controls .btn-secondary').classList.add('active');
+                        updateRoleButtons();
+                        applyRoleFilter();
                         
                         const indicator = document.getElementById('saveIndicator');
                         indicator.textContent = '✓ Loaded from File';
-                        indicator.style.background = '#2f5bd3';
+                        indicator.style.background = 'var(--accent)';
+                        indicator.style.color = '#fff';
                         showSaveIndicator();
                         setTimeout(() => {
                             indicator.textContent = '✓ Changes Saved';
                             indicator.style.background = '';
+                            indicator.style.color = '';
                         }, 2100);
                     }
                 } catch (error) {
