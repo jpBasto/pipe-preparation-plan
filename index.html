@@ -207,6 +207,68 @@
             display: none;
         }
 
+        .file-status {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .file-status.show {
+            display: inline-flex;
+        }
+
+        .file-status::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d97706;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 9px;
+            width: 14px;
+            height: 14px;
+            fill: var(--text-subtle);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 220px;
+            padding: 6px 10px 6px 30px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .search-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            min-width: 48px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
         .btn {
             padding: 7px 14px;
             border: 1px solid transparent;
@@ -467,14 +529,16 @@
             border-color: var(--border-strong);
         }
 
-        .activity-card:hover .edit-icon {
+        .activity-card:hover .edit-icon,
+        .activity-card:focus-within .edit-icon {
             opacity: 1;
             background: var(--accent);
             border-color: var(--accent);
             color: #fff;
         }
 
-        .activity-card[data-description]:hover::after {
+        .activity-card[data-description]:hover::after,
+        .activity-card[data-description]:focus-visible::after {
             content: attr(data-description);
             position: absolute;
             left: 50%;
@@ -495,7 +559,8 @@
             pointer-events: none;
         }
 
-        .activity-card[data-description]:hover::before {
+        .activity-card[data-description]:hover::before,
+        .activity-card[data-description]:focus-visible::before {
             content: '';
             position: absolute;
             left: 50%;
@@ -510,6 +575,19 @@
         .activity-card.dragging {
             opacity: 0.45;
             cursor: grabbing;
+        }
+
+        .activity-card.search-dim {
+            opacity: 0.3;
+        }
+
+        .activity-card.search-hit {
+            border-color: var(--accent);
+        }
+
+        .activity-card:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         .activity-card.selected {
@@ -592,7 +670,8 @@
             flex-shrink: 0;
         }
 
-        .activity-card:hover .dependency-count {
+        .activity-card:hover .dependency-count,
+        .activity-card:focus-within .dependency-count {
             opacity: 0;
         }
 
@@ -633,6 +712,8 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            padding: 0;
+            font: inherit;
             opacity: 0;
             transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
             z-index: 10;
@@ -758,6 +839,12 @@
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: -2px 0 8px;
+        }
+
         .role-selector {
             display: flex;
             flex-wrap: wrap;
@@ -876,11 +963,15 @@
             font-size: 14px;
         }
 
-        .save-indicator {
+        .toast {
             position: fixed;
             bottom: 24px;
             right: 24px;
-            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 440px;
+            padding: 10px 12px 10px 16px;
             background: var(--inverse-bg);
             color: var(--inverse-fg);
             border-radius: var(--radius);
@@ -889,13 +980,135 @@
             font-weight: 500;
             z-index: 3000;
             opacity: 0;
+            pointer-events: none;
             transform: translateY(8px);
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
-        .save-indicator.show {
+        .toast.show {
             opacity: 1;
+            pointer-events: auto;
             transform: translateY(0);
+        }
+
+        .toast.toast-warning {
+            background: #9a3412;
+            color: #fff;
+        }
+
+        .toast-action {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        .toast-action:hover {
+            opacity: 1;
+        }
+
+        .toast-action[hidden] {
+            display: none;
+        }
+
+        /* Legend shown while a card is selected */
+        .selection-bar {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: calc(100vw - 48px);
+            padding: 8px 8px 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            font-size: 13px;
+            z-index: 1500;
+        }
+
+        .selection-bar[hidden] {
+            display: none;
+        }
+
+        .selection-name {
+            font-weight: 600;
+            max-width: 320px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .legend-item strong {
+            color: var(--text);
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            border: 1px solid;
+        }
+
+        .swatch-source {
+            background: var(--success-soft);
+            border-color: var(--success);
+        }
+
+        .swatch-target {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+        }
+
+        .selection-hint {
+            color: var(--text-subtle);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        kbd {
+            font-family: inherit;
+            font-size: 11px;
+            padding: 1px 5px;
+            border: 1px solid var(--border-strong);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            background: var(--surface-alt);
+            color: var(--text-muted);
+        }
+
+        .selection-close {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .selection-close:hover {
+            background: var(--bg);
+            color: var(--text);
         }
 
         .dependency-item {
@@ -938,62 +1151,149 @@
 
         /* Dependency matrix */
         .matrix-view {
-            padding: 0;
+            padding: 0 24px 24px;
             overflow: auto;
             max-height: 80vh;
         }
 
-        .matrix-table {
-            border-collapse: collapse;
-            width: 100%;
-            font-size: 12px;
-        }
-
-        .matrix-table th,
-        .matrix-table td {
-            padding: 6px 8px;
-            border: 1px solid var(--border);
-            text-align: center;
-        }
-
-        .matrix-table th {
-            background: var(--surface-alt);
-            color: var(--text);
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .matrix-table th:first-child {
+        .matrix-help {
             position: sticky;
             left: 0;
-            z-index: 11;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding-top: 16px;
+            margin-bottom: 12px;
+            max-width: 760px;
         }
 
-        .matrix-table td:first-child {
-            background: var(--surface);
-            font-weight: 500;
-            text-align: left;
-            white-space: nowrap;
-            position: sticky;
-            left: 0;
-            z-index: 5;
-        }
-
-        .matrix-table tbody tr:hover td {
-            background: var(--accent-soft);
-        }
-
-        .matrix-cell-has-dep {
-            background: var(--success-soft);
+        .matrix-mark {
             color: var(--success);
             font-weight: 700;
         }
 
-        .matrix-cell-self {
-            background: var(--bg);
+        .matrix-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            border-left: 1px solid var(--border);
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 0;
+            text-align: center;
+        }
+
+        .matrix-table td {
+            width: 32px;
+            min-width: 32px;
+            height: 28px;
+            cursor: pointer;
+            background: var(--surface);
+        }
+
+        .matrix-table thead th {
+            position: sticky;
+            background: var(--surface-alt);
+            color: var(--text);
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .matrix-table thead tr:first-child th {
+            top: 0;
+            height: 30px;
+        }
+
+        .matrix-table thead tr:nth-child(2) th {
+            top: 31px;
+        }
+
+        .matrix-sprint {
+            padding: 6px 8px;
+            text-align: left !important;
+            white-space: nowrap;
+        }
+
+        .matrix-code {
+            height: 62px;
+            vertical-align: bottom;
+            padding: 6px 0 !important;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+        }
+
+        .matrix-code span {
+            display: inline-block;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .matrix-code:hover {
+            color: var(--accent);
+        }
+
+        .matrix-table thead .matrix-corner {
+            left: 0;
+            z-index: 12;
+            min-width: 300px;
+            padding: 6px 10px;
+            text-align: left;
+            vertical-align: bottom;
+        }
+
+        .matrix-row-label {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            max-width: 340px;
+            padding: 6px 10px !important;
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 500;
+            text-align: left !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+        }
+
+        .matrix-row-code {
+            display: inline-block;
+            min-width: 46px;
             color: var(--text-subtle);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .matrix-table tbody tr:hover > * {
+            box-shadow: inset 0 0 0 999px var(--accent-soft);
+        }
+
+        .matrix-table tbody tr:hover .matrix-row-label {
+            color: var(--accent);
+        }
+
+        .matrix-cell-has-dep {
+            color: var(--success);
+            font-weight: 700;
+            background: var(--success-soft) !important;
+        }
+
+        .matrix-cell-self {
+            background: var(--bg) !important;
+        }
+
+        .matrix-table .sprint-start {
+            border-left: 2px solid var(--border-strong);
+        }
+
+        .matrix-table tr.sprint-start-row > * {
+            border-top: 2px solid var(--border-strong);
         }
 
         .filter-group {
@@ -1008,6 +1308,86 @@
             font-weight: 500;
             color: var(--text-muted);
             margin-right: 2px;
+        }
+
+        @media print {
+            @page {
+                size: A3 landscape;
+                margin: 8mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                transition: none !important;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .controls,
+            .header-actions,
+            .edit-icon,
+            .selection-bar,
+            .toast,
+            .modal,
+            .swimlane-chevron {
+                display: none !important;
+            }
+
+            .header {
+                padding: 0 0 8px;
+                border: none;
+            }
+
+            .content {
+                padding: 8px 0 0;
+                overflow: visible;
+            }
+
+            .swimlane-container {
+                min-width: 0;
+                gap: 12px;
+            }
+
+            .swimlane-content {
+                gap: 8px;
+                padding: 8px;
+                background: #fff;
+            }
+
+            .sprint-column {
+                min-width: 0;
+            }
+
+            .activity-card {
+                box-shadow: none !important;
+                break-inside: avoid;
+                padding: 8px;
+                margin-bottom: 6px;
+            }
+
+            .activity-card::before,
+            .activity-card::after {
+                display: none !important;
+            }
+
+            .activity-card.search-dim {
+                opacity: 1;
+            }
+
+            .activity-title {
+                font-size: 11px;
+            }
+
+            .activity-outcomes {
+                font-size: 10px;
+            }
+
+            .role-badge {
+                font-size: 9px;
+            }
         }
 
         @media (max-width: 1200px) {
@@ -1038,13 +1418,22 @@
         
         <div class="controls">
             <div class="control-section">
-                <button class="btn btn-primary" onclick="saveToFile()">Save to file</button>
+                <button class="btn btn-primary" id="saveFileButton" onclick="saveToFile()">Save to file</button>
                 <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Load from file</button>
+                <button class="btn btn-primary" onclick="window.print()" title="Print the board or save it as PDF">Print</button>
                 <input type="file" id="fileInput" class="file-input" accept=".json" onchange="loadFromFile(event)">
+                <span class="file-status" id="fileStatus" title="Your changes are kept in this browser, but not yet in a file you can share">Not saved to a file</span>
             </div>
             <div class="control-section">
                 <button class="btn btn-accent" onclick="openNewActivityModal()">New activity</button>
                 <button class="btn btn-primary" onclick="showDependencyMatrix()">Dependency matrix</button>
+            </div>
+            <div class="control-section">
+                <label class="search-box">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04zM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0z"/></svg>
+                    <input type="search" id="searchInput" class="search-input" placeholder="Search activities  ( / )" aria-label="Search activities" oninput="onSearchInput(this.value)">
+                    <span class="search-count" id="searchCount" aria-live="polite"></span>
+                </label>
             </div>
             <div class="control-section filter-group">
                 <span class="filter-label">Roles</span>
@@ -1085,7 +1474,18 @@
         </div>
     </div>
     
-    <div class="save-indicator" id="saveIndicator">✓ Changes Saved</div>
+    <div class="selection-bar" id="selectionBar" hidden>
+        <span class="selection-name" id="selectionName"></span>
+        <span class="legend-item"><span class="swatch swatch-source"></span>Needs <strong id="selectionNeeds"></strong></span>
+        <span class="legend-item"><span class="swatch swatch-target"></span>Used by <strong id="selectionUsedBy"></strong></span>
+        <span class="selection-hint"><kbd>Esc</kbd> to clear</span>
+        <button type="button" class="selection-close" onclick="clearSelection()" aria-label="Clear selection">×</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span id="toastMessage"></span>
+        <button type="button" class="toast-action" id="toastAction" hidden></button>
+    </div>
 
     <script>
         const ROLES = ['BO', 'PO', 'PM', 'Architect', 'RTE', 'SM', 'TechLead', 'Developers'];
@@ -1582,9 +1982,180 @@
 
         function init() {
             updateThemeToggle();
+            const restored = loadStoredPlan();
             collectAllActivities();
             renderTimeline();
             setupDragAndDrop();
+            updateSaveState();
+            if (restored) {
+                showToast('Restored your plan from this browser');
+            }
+
+            document.addEventListener('keydown', handleGlobalKeys);
+
+            // Only warn when changes would really be lost (browser storage blocked).
+            window.addEventListener('beforeunload', (e) => {
+                if (!storageOk && unsavedToFile) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            // Always print in light colours.
+            let wasDark = false;
+            window.addEventListener('beforeprint', () => {
+                wasDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                document.documentElement.removeAttribute('data-theme');
+            });
+            window.addEventListener('afterprint', () => {
+                if (wasDark) document.documentElement.setAttribute('data-theme', 'dark');
+            });
+        }
+
+        // ---------- Saving in the browser ----------
+        const STORAGE_KEY = 'pi-plan';
+        let storageOk = true;
+        let unsavedToFile = false;
+        let toastTimer = null;
+
+        function persistPlan() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    version: '1.0',
+                    savedAt: new Date().toISOString(),
+                    unsavedToFile,
+                    sprints: data.sprints
+                }));
+                storageOk = true;
+            } catch (e) {
+                storageOk = false;
+            }
+            return storageOk;
+        }
+
+        function loadStoredPlan() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const stored = JSON.parse(raw);
+                if (!stored || !Array.isArray(stored.sprints)) return false;
+                data.sprints = normalizeSprints(stored.sprints);
+                unsavedToFile = !!stored.unsavedToFile;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Call after every change to the plan.
+        function planChanged(message, options = {}) {
+            unsavedToFile = true;
+            const saved = persistPlan();
+            updateSaveState();
+            if (saved) {
+                showToast(message || 'Saved in this browser', options);
+            } else {
+                showToast(
+                    (message ? message + '. ' : '') + 'Not saved: this browser blocks storage. Use "Save to file" to keep your changes.',
+                    { ...options, tone: 'warning', duration: 7000 }
+                );
+            }
+        }
+
+        function updateSaveState() {
+            document.getElementById('fileStatus').classList.toggle('show', unsavedToFile);
+        }
+
+        function showToast(message, options = {}) {
+            const toast = document.getElementById('toast');
+            const action = document.getElementById('toastAction');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.toggle('toast-warning', options.tone === 'warning');
+            if (options.actionLabel && options.onAction) {
+                action.textContent = options.actionLabel;
+                action.hidden = false;
+                action.onclick = () => {
+                    hideToast();
+                    options.onAction();
+                };
+            } else {
+                action.hidden = true;
+                action.onclick = null;
+            }
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, options.duration || 2500);
+        }
+
+        function hideToast() {
+            clearTimeout(toastTimer);
+            document.getElementById('toast').classList.remove('show');
+        }
+
+        // ---------- Keyboard ----------
+        function isTyping(el) {
+            return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+        }
+
+        function handleGlobalKeys(e) {
+            const activityModalOpen = document.getElementById('activityModal').classList.contains('show');
+            const matrixOpen = document.getElementById('matrixModal').classList.contains('show');
+
+            if (e.key === 'Escape') {
+                if (activityModalOpen) { closeModal(); return; }
+                if (matrixOpen) { closeMatrixModal(); return; }
+                const search = document.getElementById('searchInput');
+                if (document.activeElement === search && search.value) {
+                    search.value = '';
+                    onSearchInput('');
+                    return;
+                }
+                if (selectedActivity) clearSelection();
+                return;
+            }
+
+            if (e.key === '/' && !activityModalOpen && !matrixOpen && !isTyping(e.target)) {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        // ---------- Search ----------
+        let searchTerm = '';
+
+        function onSearchInput(value) {
+            searchTerm = value.trim().toLowerCase();
+            applySearch();
+        }
+
+        function applySearch() {
+            let matches = 0;
+            let visible = 0;
+            document.querySelectorAll('.activity-card').forEach(card => {
+                const a = allActivities[card.dataset.id];
+                const text = a ? [a.title, a.description, ...a.outcomes, ...a.roles].join('\n').toLowerCase() : '';
+                const hit = !!searchTerm && text.includes(searchTerm);
+                card.classList.toggle('search-hit', hit);
+                card.classList.toggle('search-dim', !!searchTerm && !hit);
+                if (!card.classList.contains('hidden')) {
+                    visible++;
+                    if (hit) matches++;
+                }
+            });
+            document.getElementById('searchCount').textContent = searchTerm ? `${matches} of ${visible}` : '';
+        }
+
+        // Keep filter, search and selection after the board is redrawn.
+        function refreshView() {
+            applyRoleFilter();
+            applySearch();
+            if (selectedActivity && allActivities[selectedActivity]) {
+                const id = selectedActivity;
+                selectedActivity = null;
+                selectActivity(id);
+            } else {
+                clearSelection();
+            }
         }
 
         function collectAllActivities() {
@@ -1673,7 +2244,7 @@
             teamSwimlane.appendChild(teamContent);
             container.appendChild(teamSwimlane);
 
-            applyRoleFilter();
+            refreshView();
         }
 
         function createActivityCard(activity) {
@@ -1682,9 +2253,21 @@
             card.dataset.id = activity.id;
             card.dataset.description = activity.description;
             card.draggable = true;
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-pressed', 'false');
+            card.addEventListener('keydown', (e) => {
+                if (e.target !== card) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectActivity(activity.id);
+                }
+            });
 
-            const editIcon = document.createElement('div');
+            const editIcon = document.createElement('button');
+            editIcon.type = 'button';
             editIcon.className = 'edit-icon';
+            editIcon.setAttribute('aria-label', `Edit ${activity.title}`);
             editIcon.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61zm1.414 1.06a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354l-1.086-1.086zM11.189 6.25 9.75 4.81l-6.286 6.287a.25.25 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064l6.286-6.286z"/></svg>';
             editIcon.title = 'Edit activity';
             editIcon.onclick = (e) => {
@@ -1719,6 +2302,7 @@
                 const depCount = document.createElement('div');
                 depCount.className = 'dependency-count';
                 depCount.textContent = totalDeps;
+                depCount.title = `${totalDeps} linked ${totalDeps === 1 ? 'activity' : 'activities'}`;
                 card.appendChild(depCount);
             }
 
@@ -1728,12 +2312,8 @@
             card.appendChild(outcomes);
 
             card.onclick = (e) => {
-                if (e.target === card || e.target === title || 
-                    e.target === outcomes || e.target === badges || 
-                    e.target.classList.contains('role-badge') ||
-                    e.target.classList.contains('outcome-item')) {
-                    selectActivity(activity.id);
-                }
+                if (e.target.closest('.edit-icon')) return;
+                selectActivity(activity.id);
             };
 
             return card;
@@ -1785,18 +2365,18 @@
             const activity = allActivities[activityId];
             if (!activity) return;
 
-            data.sprints.forEach((sprint, idx) => {
+            data.sprints.forEach(sprint => {
                 sprint.artActivities = sprint.artActivities.filter(a => a.id !== activityId);
                 sprint.teamActivities = sprint.teamActivities.filter(a => a.id !== activityId);
             });
 
-            const targetArray = newLayer === 'art' ? 
-                data.sprints[newSprintIndex].artActivities : 
+            const targetArray = newLayer === 'art' ?
+                data.sprints[newSprintIndex].artActivities :
                 data.sprints[newSprintIndex].teamActivities;
-            
+
             targetArray.push(activity);
             renderTimeline();
-            showSaveIndicator();
+            planChanged();
         }
 
         function selectActivity(activityId) {
@@ -1804,36 +2384,42 @@
                 clearSelection();
                 return;
             }
-            
+
             clearSelection();
+            const activity = allActivities[activityId];
+            if (!activity) return;
             selectedActivity = activityId;
 
-            const activity = allActivities[activityId];
             const card = cardElement(activityId);
             if (card) {
                 card.classList.add('selected');
+                card.setAttribute('aria-pressed', 'true');
             }
 
             activity.dependencies.forEach(depId => {
                 const depCard = cardElement(depId);
-                if (depCard) {
-                    depCard.classList.add('dependency-source');
-                }
+                if (depCard) depCard.classList.add('dependency-source');
             });
 
             activity.usedBy.forEach(targetId => {
                 const targetCard = cardElement(targetId);
-                if (targetCard) {
-                    targetCard.classList.add('dependency-target');
-                }
+                if (targetCard) targetCard.classList.add('dependency-target');
             });
+
+            document.getElementById('selectionName').textContent = activity.title;
+            document.getElementById('selectionNeeds').textContent = activity.dependencies.length;
+            document.getElementById('selectionUsedBy').textContent = activity.usedBy.length;
+            document.getElementById('selectionBar').hidden = false;
         }
 
         function clearSelection() {
             selectedActivity = null;
             document.querySelectorAll('.activity-card').forEach(card => {
                 card.classList.remove('selected', 'dependency-source', 'dependency-target');
+                card.setAttribute('aria-pressed', 'false');
             });
+            const bar = document.getElementById('selectionBar');
+            if (bar) bar.hidden = true;
         }
 
         function openNewActivityModal() {
@@ -1854,6 +2440,7 @@
             }, true);
 
             modal.classList.add('show');
+            document.getElementById('activity-title').focus();
         }
 
         function openEditModal(activity) {
@@ -1866,6 +2453,7 @@
             modalBody.innerHTML = createActivityForm(activity, false);
 
             modal.classList.add('show');
+            document.getElementById('activity-title').focus();
         }
 
         function createActivityForm(activity, isNew) {
@@ -1917,40 +2505,10 @@
                 </div>
             `;
 
-            if (!isNew) {
+            if (isNew) {
                 html += `
                     <div class="form-group">
-                        <label>Input Dependencies</label>
-                        <div id="dependencies-list">
-                `;
-
-                activity.dependencies.forEach((depId, idx) => {
-                    html += createDependencySelector(depId, 'dependency');
-                });
-
-                html += `
-                        </div>
-                        <button class="btn-small btn-add" onclick="addDependency('dependency')">+ Add dependency</button>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Output Dependencies (Used By)</label>
-                        <div id="usedby-list">
-                `;
-
-                activity.usedBy.forEach((usedById, idx) => {
-                    html += createDependencySelector(usedById, 'usedby');
-                });
-
-                html += `
-                        </div>
-                        <button class="btn-small btn-add" onclick="addDependency('usedby')">+ Add "used by"</button>
-                    </div>
-                `;
-            } else {
-                html += `
-                    <div class="form-group">
-                        <label>Sprint</label>
+                        <label for="activity-sprint">Sprint</label>
                         <select id="activity-sprint">
                 `;
                 data.sprints.forEach((sprint, idx) => {
@@ -1961,7 +2519,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Layer</label>
+                        <label for="activity-layer">Layer</label>
                         <select id="activity-layer">
                             <option value="art">ART Layer</option>
                             <option value="team">Team Layer</option>
@@ -1969,6 +2527,34 @@
                     </div>
                 `;
             }
+
+            html += `
+                <div class="form-group">
+                    <label>Needs</label>
+                    <p class="form-hint">Activities whose output this one needs (shown in green when selected).</p>
+                    <div id="dependencies-list">
+            `;
+            activity.dependencies.forEach(depId => {
+                html += createDependencySelector(depId, 'dependency');
+            });
+            html += `
+                    </div>
+                    <button class="btn-small btn-add" onclick="addDependency('dependency')">+ Add activity it needs</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Used by</label>
+                    <p class="form-hint">Activities that use this one's output (shown in red when selected).</p>
+                    <div id="usedby-list">
+            `;
+            activity.usedBy.forEach(usedById => {
+                html += createDependencySelector(usedById, 'usedby');
+            });
+            html += `
+                    </div>
+                    <button class="btn-small btn-add" onclick="addDependency('usedby')">+ Add activity that uses it</button>
+                </div>
+            `;
 
             html += `<div class="modal-actions">`;
             
@@ -1999,22 +2585,24 @@
             return html;
         }
 
+        // Dropdown of activities, grouped by sprint and layer.
         function createDependencySelector(selectedId, type) {
-            const options = Object.keys(allActivities)
-                .filter(id => id !== editingActivityId)
-                .map(id => {
-                    const a = allActivities[id];
-                    const selected = id === selectedId ? 'selected' : '';
-                    return `<option value="${escapeHtml(id)}" ${selected}>${escapeHtml(a.title)} (${escapeHtml(a.roles.join(', '))})</option>`;
-                }).join('');
+            const option = a => `<option value="${escapeHtml(a.id)}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.title)} (${escapeHtml(a.roles.join(', '))})</option>`;
+            const groups = data.sprints.map(sprint => {
+                const group = (label, list) => {
+                    const options = list.filter(a => a.id !== editingActivityId).map(option).join('');
+                    return options ? `<optgroup label="${escapeHtml(sprint.name)} · ${label}">${options}</optgroup>` : '';
+                };
+                return group('ART layer', sprint.artActivities) + group('Team layer', sprint.teamActivities);
+            }).join('');
 
             return `
                 <div class="dependency-item">
-                    <select class="${type}-select">
-                        <option value="">-- Select Activity --</option>
-                        ${options}
+                    <select class="${type}-select" aria-label="${type === 'dependency' ? 'Activity it needs' : 'Activity that uses it'}">
+                        <option value="">Select an activity</option>
+                        ${groups}
                     </select>
-                    <button class="btn-small btn-danger" onclick="removeDependencyItem(this)">✕</button>
+                    <button class="btn-small btn-danger" onclick="removeDependencyItem(this)" aria-label="Remove">✕</button>
                 </div>
             `;
         }
@@ -2048,162 +2636,133 @@
             button.parentElement.remove();
         }
 
-        function saveNewActivity() {
+        // Read and check the activity form. Returns null if something is missing.
+        function readActivityForm() {
             const title = document.getElementById('activity-title').value.trim();
             const description = document.getElementById('activity-description').value.trim();
-            const sprintIndex = parseInt(document.getElementById('activity-sprint').value);
-            const layer = document.getElementById('activity-layer').value;
 
             if (!title || !description) {
                 alert('Please fill in title and description');
-                return;
+                return null;
             }
 
             const roles = Array.from(document.querySelectorAll('.role-checkbox:checked')).map(cb => cb.value);
             if (roles.length === 0) {
                 alert('Please select at least one role');
-                return;
+                return null;
             }
 
             const outcomes = Array.from(document.querySelectorAll('.outcome-input'))
                 .map(input => input.value.trim())
                 .filter(val => val !== '');
-            
             if (outcomes.length === 0) {
                 alert('Please add at least one outcome');
-                return;
+                return null;
             }
 
-            const newId = `s${sprintIndex + 1}-${roles[0].toLowerCase()}-${Date.now()}`;
-            const newActivity = {
-                id: newId,
+            const picked = cls => Array.from(document.querySelectorAll(cls))
+                .map(select => select.value)
+                .filter(val => val !== '');
+
+            return {
                 title,
                 description,
                 roles,
                 outcomes,
+                dependencies: picked('.dependency-select'),
+                usedBy: picked('.usedby-select')
+            };
+        }
+
+        // Set an activity's links and keep the other side of each link in step.
+        function setLinks(activity, newDependencies, newUsedBy) {
+            const id = activity.id;
+            const clean = list => [...new Set(list)].filter(x => x !== id && allActivities[x]);
+            newDependencies = clean(newDependencies);
+            newUsedBy = clean(newUsedBy);
+
+            activity.dependencies.forEach(oldId => {
+                if (!newDependencies.includes(oldId) && allActivities[oldId]) {
+                    allActivities[oldId].usedBy = allActivities[oldId].usedBy.filter(x => x !== id);
+                }
+            });
+            newDependencies.forEach(depId => {
+                const other = allActivities[depId];
+                if (!other.usedBy.includes(id)) other.usedBy.push(id);
+            });
+
+            activity.usedBy.forEach(oldId => {
+                if (!newUsedBy.includes(oldId) && allActivities[oldId]) {
+                    allActivities[oldId].dependencies = allActivities[oldId].dependencies.filter(x => x !== id);
+                }
+            });
+            newUsedBy.forEach(useId => {
+                const other = allActivities[useId];
+                if (!other.dependencies.includes(id)) other.dependencies.push(id);
+            });
+
+            activity.dependencies = newDependencies;
+            activity.usedBy = newUsedBy;
+        }
+
+        function saveNewActivity() {
+            const form = readActivityForm();
+            if (!form) return;
+
+            const sprintIndex = parseInt(document.getElementById('activity-sprint').value);
+            const layer = document.getElementById('activity-layer').value;
+            const newId = `s${sprintIndex + 1}-${form.roles[0].toLowerCase()}-${Date.now()}`;
+            const newActivity = {
+                id: newId,
+                title: form.title,
+                description: form.description,
+                roles: form.roles,
+                outcomes: form.outcomes,
                 dependencies: [],
                 usedBy: []
             };
 
-            const targetArray = layer === 'art' ? 
-                data.sprints[sprintIndex].artActivities : 
+            const targetArray = layer === 'art' ?
+                data.sprints[sprintIndex].artActivities :
                 data.sprints[sprintIndex].teamActivities;
-            
+
             targetArray.push(newActivity);
             allActivities[newId] = newActivity;
+            setLinks(newActivity, form.dependencies, form.usedBy);
 
             closeModal();
             renderTimeline();
-            showSaveIndicator();
+            planChanged(`Created "${form.title}"`);
         }
 
         function saveActivityChanges(activityId) {
             const activity = allActivities[activityId];
             if (!activity) return;
 
-            const title = document.getElementById('activity-title').value.trim();
-            const description = document.getElementById('activity-description').value.trim();
+            const form = readActivityForm();
+            if (!form) return;
 
-            if (!title || !description) {
-                alert('Please fill in title and description');
-                return;
-            }
-
-            const roles = Array.from(document.querySelectorAll('.role-checkbox:checked')).map(cb => cb.value);
-            if (roles.length === 0) {
-                alert('Please select at least one role');
-                return;
-            }
-
-            const outcomes = Array.from(document.querySelectorAll('.outcome-input'))
-                .map(input => input.value.trim())
-                .filter(val => val !== '');
-            
-            if (outcomes.length === 0) {
-                alert('Please add at least one outcome');
-                return;
-            }
-
-            activity.title = title;
-            activity.description = description;
-            activity.roles = roles;
-            activity.outcomes = outcomes;
-
-            const dependencySelects = document.querySelectorAll('.dependency-select');
-            const newDependencies = Array.from(dependencySelects)
-                .map(select => select.value)
-                .filter(val => val !== '' && val !== activityId);
-            
-            const oldDependencies = [...activity.dependencies];
-            activity.dependencies = newDependencies;
-
-            oldDependencies.forEach(oldDepId => {
-                if (!newDependencies.includes(oldDepId) && allActivities[oldDepId]) {
-                    const oldActivity = allActivities[oldDepId];
-                    oldActivity.usedBy = oldActivity.usedBy.filter(id => id !== activityId);
-                }
-            });
-
-            newDependencies.forEach(depId => {
-                if (!oldDependencies.includes(depId) && allActivities[depId]) {
-                    const depActivity = allActivities[depId];
-                    if (!depActivity.usedBy.includes(activityId)) {
-                        depActivity.usedBy.push(activityId);
-                    }
-                }
-            });
-
-            const usedBySelects = document.querySelectorAll('.usedby-select');
-            const newUsedBy = Array.from(usedBySelects)
-                .map(select => select.value)
-                .filter(val => val !== '' && val !== activityId);
-            
-            const oldUsedBy = [...activity.usedBy];
-            activity.usedBy = newUsedBy;
-
-            oldUsedBy.forEach(oldUsedById => {
-                if (!newUsedBy.includes(oldUsedById) && allActivities[oldUsedById]) {
-                    const oldActivity = allActivities[oldUsedById];
-                    oldActivity.dependencies = oldActivity.dependencies.filter(id => id !== activityId);
-                }
-            });
-
-            newUsedBy.forEach(usedById => {
-                if (!oldUsedBy.includes(usedById) && allActivities[usedById]) {
-                    const usedByActivity = allActivities[usedById];
-                    if (!usedByActivity.dependencies.includes(activityId)) {
-                        usedByActivity.dependencies.push(activityId);
-                    }
-                }
-            });
+            activity.title = form.title;
+            activity.description = form.description;
+            activity.roles = form.roles;
+            activity.outcomes = form.outcomes;
+            setLinks(activity, form.dependencies, form.usedBy);
 
             closeModal();
             renderTimeline();
-            clearSelection();
-            showSaveIndicator();
+            planChanged();
         }
 
+        // Deleting no longer asks first: it can be undone from the notice instead.
         function confirmDeleteActivity(activityId) {
-            const activity = allActivities[activityId];
-            if (!activity) return;
-
-            const confirmed = confirm(
-                `Are you sure you want to delete "${activity.title}"?\n\n` +
-                `This will:\n` +
-                `- Remove the activity permanently\n` +
-                `- Update ${activity.dependencies.length} activities that this depends on\n` +
-                `- Update ${activity.usedBy.length} activities that depend on this\n\n` +
-                `This action cannot be undone.`
-            );
-
-            if (confirmed) {
-                deleteActivity(activityId);
-            }
+            deleteActivity(activityId);
         }
 
         function deleteActivity(activityId) {
             const activity = allActivities[activityId];
             if (!activity) return;
+
+            const snapshot = JSON.stringify(data.sprints);
 
             activity.dependencies.forEach(depId => {
                 if (allActivities[depId]) {
@@ -2226,61 +2785,112 @@
 
             closeModal();
             renderTimeline();
-            clearSelection();
-            showSaveIndicator();
+            planChanged(`Deleted "${activity.title}"`, {
+                actionLabel: 'Undo',
+                duration: 8000,
+                onAction: () => {
+                    data.sprints = JSON.parse(snapshot);
+                    collectAllActivities();
+                    renderTimeline();
+                    planChanged(`Restored "${activity.title}"`);
+                }
+            });
         }
 
         function closeModal() {
             document.getElementById('activityModal').classList.remove('show');
+            editingActivityId = null;
             clearSelection();
+        }
+
+        // Short codes like S2·A3 (sprint 2, ART layer, 3rd card) for the matrix.
+        function activityCodes() {
+            const codes = {};
+            data.sprints.forEach((sprint, i) => {
+                sprint.artActivities.forEach((a, k) => { codes[a.id] = `S${i + 1}·A${k + 1}`; });
+                sprint.teamActivities.forEach((a, k) => { codes[a.id] = `S${i + 1}·T${k + 1}`; });
+            });
+            return codes;
         }
 
         function showDependencyMatrix() {
             const modal = document.getElementById('matrixModal');
             const matrixView = document.getElementById('matrixView');
+            const codes = activityCodes();
 
-            const activityList = Object.values(allActivities);
-            
+            const groups = data.sprints
+                .map(sprint => ({ sprint, items: [...sprint.artActivities, ...sprint.teamActivities] }))
+                .filter(g => g.items.length > 0);
+            const ordered = groups.flatMap(g => g.items.map((a, k) => ({ a, first: k === 0 })));
+
             let html = `
+                <p class="matrix-help">
+                    A <span class="matrix-mark">✓</span> means the activity in the row <strong>needs</strong> the activity in the column.
+                    Codes: S2·A3 is Sprint 2, ART layer, 3rd card (T = Team layer).
+                    Click a row or a code to jump to that card.
+                </p>
                 <table class="matrix-table">
                     <thead>
                         <tr>
-                            <th>Activity</th>
-            `;
-
-            activityList.forEach(activity => {
-                html += `<th style="writing-mode: vertical-rl; transform: rotate(180deg);">${escapeHtml(activity.title)}</th>`;
+                            <th class="matrix-corner" rowspan="2">Activity</th>`;
+            groups.forEach(g => {
+                html += `<th class="matrix-sprint sprint-start" colspan="${g.items.length}">${escapeHtml(g.sprint.name)}</th>`;
             });
+            html += `</tr><tr>`;
+            ordered.forEach(({ a, first }) => {
+                html += `<th class="matrix-code${first ? ' sprint-start' : ''}" data-jump="${escapeHtml(a.id)}" title="${escapeHtml(a.title)}"><span>${codes[a.id]}</span></th>`;
+            });
+            html += `</tr></thead><tbody>`;
 
-            html += `
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-
-            activityList.forEach(rowActivity => {
-                html += `<tr><td>${escapeHtml(rowActivity.title)}</td>`;
-                
-                activityList.forEach(colActivity => {
-                    if (rowActivity.id === colActivity.id) {
-                        html += `<td class="matrix-cell-self">-</td>`;
-                    } else if (rowActivity.dependencies.includes(colActivity.id)) {
-                        html += `<td class="matrix-cell-has-dep">✓</td>`;
+            ordered.forEach(({ a: row, first: rowFirst }) => {
+                html += `<tr class="${rowFirst ? 'sprint-start-row' : ''}" data-jump="${escapeHtml(row.id)}">`;
+                html += `<th scope="row" class="matrix-row-label" title="${escapeHtml(row.title)}"><span class="matrix-row-code">${codes[row.id]}</span>${escapeHtml(row.title)}</th>`;
+                ordered.forEach(({ a: col, first }) => {
+                    const edge = first ? ' sprint-start' : '';
+                    if (row.id === col.id) {
+                        html += `<td class="matrix-cell-self${edge}"></td>`;
+                    } else if (row.dependencies.includes(col.id)) {
+                        html += `<td class="matrix-cell-has-dep${edge}" title="${escapeHtml(row.title)} needs ${escapeHtml(col.title)}">✓</td>`;
                     } else {
-                        html += `<td></td>`;
+                        html += `<td class="${edge.trim()}"></td>`;
                     }
                 });
-
                 html += `</tr>`;
             });
-
-            html += `
-                    </tbody>
-                </table>
-            `;
+            html += `</tbody></table>`;
 
             matrixView.innerHTML = html;
+            matrixView.onclick = (e) => {
+                const target = e.target.closest('[data-jump]');
+                if (target) jumpToActivity(target.dataset.jump);
+            };
             modal.classList.add('show');
+        }
+
+        // Close the matrix, make the card visible, select it and scroll to it.
+        function jumpToActivity(id) {
+            const activity = allActivities[id];
+            if (!activity) return;
+            closeMatrixModal();
+
+            const lane = data.sprints.some(sp => sp.artActivities.some(a => a.id === id)) ? 'art' : 'team';
+            if (collapsedLanes[lane]) {
+                collapsedLanes[lane] = false;
+                renderTimeline();
+            }
+            if (selectedRoles.size > 0 && !activity.roles.some(r => selectedRoles.has(r))) {
+                selectedRoles.clear();
+                updateRoleButtons();
+                applyRoleFilter();
+                applySearch();
+            }
+            if (selectedActivity !== id) selectActivity(id);
+
+            const card = cardElement(id);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                card.focus({ preventScroll: true });
+            }
         }
 
         function closeMatrixModal() {
@@ -2320,13 +2930,7 @@
             });
         }
 
-        function showSaveIndicator() {
-            const indicator = document.getElementById('saveIndicator');
-            indicator.classList.add('show');
-            setTimeout(() => {
-                indicator.classList.remove('show');
-            }, 2000);
-        }
+
 
         function saveToFile() {
             const dataToSave = {
@@ -2338,7 +2942,7 @@
             const jsonStr = JSON.stringify(dataToSave, null, 2);
             const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
-            
+
             const link = document.createElement('a');
             link.href = url;
             link.download = `pi-preparation-plan-${new Date().toISOString().split('T')[0]}.json`;
@@ -2346,17 +2950,13 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            
-            const indicator = document.getElementById('saveIndicator');
-            indicator.textContent = '✓ Saved to File';
-            showSaveIndicator();
-            setTimeout(() => {
-                indicator.textContent = '✓ Changes Saved';
-            }, 2100);
+
+            unsavedToFile = false;
+            persistPlan();
+            updateSaveState();
+            showToast('Saved to file');
         }
 
-        // Clean up a plan read from a file: make sure every field has the right
-        // type and drop links that point to activities that don't exist.
         function normalizeSprints(sprints) {
             const toText = v => (v === null || v === undefined) ? '' : String(v);
             const toList = v => Array.isArray(v) ? v.map(toText).filter(x => x !== '') : [];
@@ -2414,33 +3014,32 @@
                         return;
                     }
 
-                    const confirmed = confirm(
-                        `Load data from file?\n\n` +
-                        `This will replace your current plan with:\n` +
-                        `- ${loadedData.sprints.length} sprints\n` +
-                        `- ${loadedData.sprints.reduce((sum, s) => sum + s.artActivities.length + s.teamActivities.length, 0)} total activities\n\n` +
-                        `Current data will be lost. Continue?`
-                    );
-
-                    if (confirmed) {
+                    const previous = { sprints: JSON.stringify(data.sprints), unsavedToFile };
+                    {
                         data.sprints = normalizeSprints(loadedData.sprints);
                         collectAllActivities();
-                        renderTimeline();
                         clearSelection();
                         selectedRoles.clear();
                         updateRoleButtons();
-                        applyRoleFilter();
-                        
-                        const indicator = document.getElementById('saveIndicator');
-                        indicator.textContent = '✓ Loaded from File';
-                        indicator.style.background = 'var(--accent)';
-                        indicator.style.color = '#fff';
-                        showSaveIndicator();
-                        setTimeout(() => {
-                            indicator.textContent = '✓ Changes Saved';
-                            indicator.style.background = '';
-                            indicator.style.color = '';
-                        }, 2100);
+                        renderTimeline();
+
+                        unsavedToFile = false;
+                        persistPlan();
+                        updateSaveState();
+                        const count = Object.keys(allActivities).length;
+                        showToast(`Loaded ${file.name} (${count} activities)`, {
+                            actionLabel: 'Undo',
+                            duration: 8000,
+                            onAction: () => {
+                                data.sprints = JSON.parse(previous.sprints);
+                                collectAllActivities();
+                                renderTimeline();
+                                unsavedToFile = previous.unsavedToFile;
+                                persistPlan();
+                                updateSaveState();
+                                showToast('Previous plan restored');
+                            }
+                        });
                     }
                 } catch (error) {
                     alert(`Error loading file: ${error.message}\n\nPlease ensure the file is a valid PI Preparation Plan JSON file.`);
