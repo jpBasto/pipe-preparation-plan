@@ -24,7 +24,7 @@ Because this tool is built as a standalone HTML file with zero external dependen
 **Option A: Run Locally**
 1. Download or clone this repository into a local folder.
 2. Double-click `index.html` to open it in your browser (Chrome, Edge, Firefox, Safari).
-3. The application loads with a default, pre-populated 6-sprint SAFe PI preparation template.
+3. The application loads with a default, pre-populated 6-sprint SAFe PI preparation template (or with your own plan, if you've used it before in this browser).
 
 **Option B: Host on GitHub Pages**
 1. Go to your repository **Settings** > **Pages**.
@@ -33,31 +33,65 @@ Because this tool is built as a standalone HTML file with zero external dependen
 
 ### 2. Exploring & Filtering
 
-* **View Details:** Hover over any activity card to read its full description.
-* **Trace Dependencies:** Click on an activity card to highlight its dependency chain:
+* **View Details:** Hover over any activity card (or move to it with the keyboard) to read its full description.
+* **Trace Dependencies:** Click an activity card to highlight its dependencies:
   * **Blue Border:** Selected activity.
-  * **Green Card:** Upstream dependencies (activities this task relies on).
-  * **Red Card:** Downstream impacts (activities that depend on this task).
-  * *Click the card again or click **Clear Selection** to reset.*
-* **Filter by Role:** Use the role buttons in the top toolbar (`BO`, `PO`, `PM`, `Architect`, `RTE`, `SM`, `Tech Lead`, `Developers`) to isolate responsibilities for specific team members. You can toggle multiple roles at once.
-* **Dependency Matrix:** Click **📊 Dependency Matrix** to view a full grid mapping all cross-activity dependencies.
+  * **Green Card:** Activities it **needs** (upstream).
+  * **Red Card:** Activities that **use** its output (downstream).
+  * A bar at the bottom of the screen explains the colours and shows how many of each there are.
+  * *Click the card again, press **Esc**, or use the **×** in the bar to clear the selection.*
+* **Search:** Type in the search box (or press **/**) to highlight matching activities. The rest are dimmed, and the box shows how many matched.
+* **Filter by Role:** Use the coloured role buttons in the toolbar (`BO`, `PO`, `PM`, `Architect`, `RTE`, `SM`, `Tech Lead`, `Developers`) to show only the activities a role takes part in. You can turn on several roles at once.
+* **Fold a Layer:** Click the **ART Layer** or **Team Layer** title to fold it away and focus on the other one.
+* **Dependency Matrix:** Click **Dependency matrix** to see every dependency in one grid, grouped by sprint. Each activity has a short code such as `S2·A3` (Sprint 2, ART layer, 3rd card; `T` means Team layer). Click a row or a code to jump to that card.
 
 ### 3. Customizing Your Plan
 
 * **Move Activities:** Drag and drop any card between sprints or across the **ART** and **Team** layers.
-* **Edit Activities:** Hover over a card and click the **✏️ (Edit)** icon in the top-right corner to modify its title, description, assigned roles, key outcomes, or input/output dependencies.
-* **Add Activities:** Click **➕ New Activity** to create custom tasks and assign them to a specific sprint and layer.
+* **Edit Activities:** Hover over a card and click the blue **edit** button in its top-right corner to change its title, description, roles, key outcomes, and the activities it **needs** or is **used by**. Links are always kept on both activities.
+* **Add Activities:** Click **New activity** to create an activity in a chosen sprint and layer, including its links.
+* **Delete Activities:** Use **Delete activity** at the bottom of the edit window. A notice lets you **Undo** for a few seconds.
 
-### 4. Saving & Loading Templates
+### 4. Saving & Loading
 
-Changes made in the browser are temporary until exported.
+Your plan is **saved automatically in your browser** after every change, so closing the tab or reloading the page doesn't lose your work. To share a plan or keep a copy, save it to a file.
 
-* **💾 Save to File:** Exports your current board configuration into a timestamped `.json` file.
-* **📂 Load from File:** Import a previously saved `.json` file to restore your custom plan.
-  * *Tip:* Use `PIPE_preparation-plan-EMPTY.json` if you want to start building a preparation plan from scratch, or `PIPE_preparation-AI generated data.json` to restore the default SAFe template.
+* **Save to file:** Downloads the current plan as a timestamped `.json` file.
+* **Load from file:** Opens a `.json` plan. A notice lets you **Undo** if you loaded the wrong file.
+  * *Tip:* Use `PIPE_preparation-plan-EMPTY.json` to start from scratch, or `PIPE_preparation-AI generated data.json` to restore the default SAFe template.
+* **Not saved to a file:** Appears in the toolbar when you have changes that aren't in a file yet.
+* **Discard changes:** Next to that notice. Throws away your changes and goes back to the last file you saved or loaded (or to the default template if you haven't used a file yet). This can be undone too.
+
+> Browser saving is per browser and per device. Use **Save to file** to move a plan to another computer or share it with your team.
+
+### 5. Appearance & Printing
+
+* **Dark Mode:** Use the moon/sun button at the top right to switch between light and dark mode. Your choice is remembered.
+* **Print:** Click **Print** to print the board or save it as a PDF. It always prints in light colours, on A3 landscape. Folded layers and role filters are respected, so you can print just one layer or one role.
+
+### 6. Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| **Tab** | Move between cards and buttons |
+| **Enter** or **Space** | Select the focused card |
+| **/** | Jump to the search box |
+| **Esc** | Close a window, clear the search, or clear the selection |
+
+## 🧪 Tests
+
+Browser tests in the `tests/` folder check the main features (saving, undo, editing, search, filters, the matrix and more). They run automatically on GitHub for every pull request. To run them yourself:
+
+```bash
+pip install -r tests/requirements.txt
+python -m playwright install chromium
+pytest tests
+```
 
 ## 📁 Included Files
 
-* `index.html` — The complete, self-contained interactive web application (HTML/CSS/JS).
-* `PIPE_preparation-AI generated data.json` — Default dataset containing standard SAFe PI preparation activities across 6 sprints.
-* `PIPE_preparation-plan-EMPTY.json` — A blank 6-sprint template structure for creating custom plans from scratch.
+* `index.html`: The complete, self-contained interactive web application (HTML/CSS/JS).
+* `PIPE_preparation-AI generated data.json`: Default dataset containing standard SAFe PI preparation activities across 6 sprints.
+* `PIPE_preparation-plan-EMPTY.json`: A blank 6-sprint template structure for creating custom plans from scratch.
+* `tests/`: Automated browser tests.
+* `.github/workflows/tests.yml`: Runs the tests on GitHub.
