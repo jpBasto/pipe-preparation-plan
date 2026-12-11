@@ -96,6 +96,7 @@ def test_delete_can_be_undone(app):
 
 def test_save_to_file_downloads_plan_and_clears_status(app):
     app.js("deleteActivity('s1-bo-1')")
+    app.page.click("#exportButton")
     with app.page.expect_download() as download:
         app.page.click("#saveFileButton")
     saved = json.loads(open(download.value.path()).read())
@@ -106,6 +107,7 @@ def test_save_to_file_downloads_plan_and_clears_status(app):
 
 def test_discard_returns_to_last_saved_file(app):
     app.js("deleteActivity('s1-bo-1')")
+    app.page.click("#exportButton")
     with app.page.expect_download():
         app.page.click("#saveFileButton")
     app.js("deleteActivity('s3-pm-1')")
@@ -347,3 +349,72 @@ def test_buttons_work_right_after_a_touch_drag(touch_app):
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     app.page.click("text=New activity", timeout=3000)
     assert app.page.is_visible("#activityModal")
+
+
+# ---------- New features ----------
+
+def test_load_button_has_import_tooltip(app):
+    btn = app.page.locator("#loadFileButton")
+    assert btn.inner_text().strip() == "Load"
+    assert btn.get_attribute("title") == "Import"
+
+
+def test_export_jira_downloads_csv(app):
+    import csv
+    app.page.click("#exportButton")
+    with app.page.expect_download() as download:
+        app.page.click("#exportJiraButton")
+    assert download.value.suggested_filename.endswith(".csv")
+    with open(download.value.path(), encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    assert rows[0][:7] == ["Issue ID", "Issue Type", "Summary", "Description", "Sprint", "Components", "Labels"]
+    assert len(rows) == 43  # header + 42 activities
+
+
+def test_double_click_opens_edit_modal(app):
+    app.card("s1-bo-1").dblclick()
+    assert app.page.is_visible("#activityModal")
+    assert app.page.input_value("#activity-title") == "Define strategic objectives"
+
+
+def test_edit_activity_can_move_sprint_and_layer(app):
+    app.card("s1-bo-1").dblclick()
+    app.page.select_option("#activity-sprint", "2")
+    app.page.select_option("#activity-layer", "team")
+    app.page.click("text=Save changes")
+    assert "s1-bo-1" in app.ids(2, "team")
+    assert "s1-bo-1" not in app.ids(0, "art")
+
+
+def test_edit_sprint_header_renames_sprint(app):
+    app.page.click(".sprint-edit-btn >> nth=0", force=True)
+    app.page.fill("#sprint-name", "IP Sprint")
+    app.page.fill("#sprint-subtitle", "Prep Week")
+    app.page.click("text=Save sprint")
+    assert app.js("data.sprints[0].name") == "IP Sprint"
+    assert app.js("data.sprints[0].subtitle") == "Prep Week"
+
+
+def test_undo_and_redo_move(app):
+    app.js("moveActivity('s1-sm-1', 2, 'team')")
+    assert "s1-sm-1" in app.ids(2, "team")
+    app.page.click("#undoButton")
+    assert "s1-sm-1" in app.ids(0, "team")
+    app.page.click("#redoButton")
+    assert "s1-sm-1" in app.ids(2, "team")
+
+
+def test_schedule_and_cycle_conflict_warnings(app):
+    # Move prerequisite s1-bo-1 after s1-pm-1 (which needs it)
+    app.js("moveActivity('s1-bo-1', 3, 'art')")
+    assert app.card("s1-pm-1").locator(".card-warning").is_visible()
+    app.js("showDependencyMatrix()")
+    assert app.page.locator(".matrix-cell-conflict").count() > 0
+
+
+def test_svg_connectors_drawn_on_selection(app):
+    app.card("s2-pm-1").click()
+    assert app.page.locator("#connectorLayer .connector-path").count() > 0
+    app.page.keyboard.press("Escape")
+    assert app.page.locator("#connectorLayer .connector-path").count() == 0
+

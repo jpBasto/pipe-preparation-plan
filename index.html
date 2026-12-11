@@ -28,6 +28,9 @@
             --success-soft: #e8f4ee;
             --danger: #b4232f;
             --danger-soft: #fbeced;
+            --warning: #b45309;
+            --warning-soft: #fef3c7;
+            --warning-border: #f59e0b;
             --radius: 6px;
             --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
             --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
@@ -58,6 +61,9 @@
             --success-soft: rgba(76, 195, 138, 0.13);
             --danger: #f0707a;
             --danger-soft: rgba(240, 112, 122, 0.13);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --warning-border: rgba(245, 158, 11, 0.45);
             --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
             --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
             --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
@@ -302,15 +308,96 @@
             line-height: 1.4;
         }
 
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         .btn-primary {
             background: var(--surface);
             color: var(--text);
             border-color: var(--border-strong);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: var(--surface-alt);
             border-color: var(--text-subtle);
+        }
+
+        /* Export dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dropdown-toggle svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            transition: transform 0.15s ease;
+        }
+
+        .dropdown-toggle[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 230px;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 4px;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dropdown-menu[hidden] {
+            display: none;
+        }
+
+        .dropdown-item {
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            transition: background 0.12s ease;
+        }
+
+        .dropdown-item:hover,
+        .dropdown-item:focus-visible {
+            background: var(--accent-soft);
+            outline: none;
+        }
+
+        .dropdown-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .dropdown-item-desc {
+            font-size: 11px;
+            color: var(--text-muted);
         }
 
         .btn-accent {
@@ -367,23 +454,23 @@
             border-color: var(--role-solid);
         }
 
-        .role-BO, .filter-BO                 { --role-bg: #fdecea; --role-fg: #a1281c; --role-border: #f6d3cf; --role-solid: #a1281c; }
-        .role-PO, .filter-PO                 { --role-bg: #fdf1e6; --role-fg: #9a4a0c; --role-border: #f5dcc4; --role-solid: #9a4a0c; }
-        .role-PM, .filter-PM                 { --role-bg: #e9f1fd; --role-fg: #1d4f9c; --role-border: #cfdff7; --role-solid: #1d4f9c; }
-        .role-Architect, .filter-Architect   { --role-bg: #f2ecfb; --role-fg: #5b3497; --role-border: #e0d3f3; --role-solid: #5b3497; }
-        .role-RTE, .filter-RTE               { --role-bg: #e6f5f2; --role-fg: #0f6656; --role-border: #c9e8e1; --role-solid: #0f6656; }
-        .role-SM, .filter-SM                 { --role-bg: #fbf4e0; --role-fg: #7d5a06; --role-border: #f0e2b6; --role-solid: #7d5a06; }
-        .role-TechLead, .filter-TechLead     { --role-bg: #eef0f3; --role-fg: #3a4452; --role-border: #dbdfe5; --role-solid: #3a4452; }
-        .role-Developers, .filter-Developers { --role-bg: #e8f4ee; --role-fg: #1f6b45; --role-border: #cbe5d7; --role-solid: #1f6b45; }
+        .role-BO, .filter-BO                 { --role-bg: #fee2e2; --role-fg: #991b1b; --role-border: #fca5a5; --role-solid: #dc2626; }
+        .role-PO, .filter-PO                 { --role-bg: #ffedd5; --role-fg: #9a3412; --role-border: #fdba74; --role-solid: #c2410c; }
+        .role-PM, .filter-PM                 { --role-bg: #dbeafe; --role-fg: #1e40af; --role-border: #93c5fd; --role-solid: #2563eb; }
+        .role-Architect, .filter-Architect   { --role-bg: #f3e8ff; --role-fg: #6b21a8; --role-border: #d8b4fe; --role-solid: #7e22ce; }
+        .role-RTE, .filter-RTE               { --role-bg: #cffafe; --role-fg: #155e75; --role-border: #67e8f9; --role-solid: #0e7490; }
+        .role-SM, .filter-SM                 { --role-bg: #fef9c3; --role-fg: #854d0e; --role-border: #facc15; --role-solid: #a16207; }
+        .role-TechLead, .filter-TechLead     { --role-bg: #e2e8f0; --role-fg: #1e293b; --role-border: #94a3b8; --role-solid: #334155; }
+        .role-Developers, .filter-Developers { --role-bg: #dcfce7; --role-fg: #166534; --role-border: #86efac; --role-solid: #15803d; }
 
-        [data-theme="dark"] :is(.role-BO, .filter-BO)                 { --role-bg: rgba(229, 83, 69, 0.16);   --role-fg: #f5a39a; --role-border: rgba(229, 83, 69, 0.38);   --role-solid: #c8463a; }
-        [data-theme="dark"] :is(.role-PO, .filter-PO)                 { --role-bg: rgba(230, 126, 34, 0.16);  --role-fg: #f3b98a; --role-border: rgba(230, 126, 34, 0.38);  --role-solid: #b86514; }
-        [data-theme="dark"] :is(.role-PM, .filter-PM)                 { --role-bg: rgba(66, 133, 244, 0.16);  --role-fg: #9cbcf5; --role-border: rgba(66, 133, 244, 0.38);  --role-solid: #3569c9; }
-        [data-theme="dark"] :is(.role-Architect, .filter-Architect)   { --role-bg: rgba(155, 89, 182, 0.18);  --role-fg: #c9aff2; --role-border: rgba(155, 89, 182, 0.42);  --role-solid: #7c4fc0; }
-        [data-theme="dark"] :is(.role-RTE, .filter-RTE)               { --role-bg: rgba(26, 188, 156, 0.14);  --role-fg: #7fd6c3; --role-border: rgba(26, 188, 156, 0.36);  --role-solid: #13806b; }
-        [data-theme="dark"] :is(.role-SM, .filter-SM)                 { --role-bg: rgba(243, 156, 18, 0.14);  --role-fg: #ecd078; --role-border: rgba(243, 156, 18, 0.36);  --role-solid: #9c7409; }
-        [data-theme="dark"] :is(.role-TechLead, .filter-TechLead)     { --role-bg: rgba(160, 170, 185, 0.14); --role-fg: #c3cad4; --role-border: rgba(160, 170, 185, 0.32); --role-solid: #56606e; }
-        [data-theme="dark"] :is(.role-Developers, .filter-Developers) { --role-bg: rgba(46, 160, 100, 0.15);  --role-fg: #8fd6ae; --role-border: rgba(46, 160, 100, 0.38);  --role-solid: #24814f; }
+        [data-theme="dark"] :is(.role-BO, .filter-BO)                 { --role-bg: rgba(239, 68, 68, 0.22);   --role-fg: #fca5a5; --role-border: rgba(239, 68, 68, 0.5);   --role-solid: #dc2626; }
+        [data-theme="dark"] :is(.role-PO, .filter-PO)                 { --role-bg: rgba(249, 115, 22, 0.22);  --role-fg: #fdba74; --role-border: rgba(249, 115, 22, 0.5);  --role-solid: #c2410c; }
+        [data-theme="dark"] :is(.role-PM, .filter-PM)                 { --role-bg: rgba(59, 130, 246, 0.22);  --role-fg: #93c5fd; --role-border: rgba(59, 130, 246, 0.5);  --role-solid: #2563eb; }
+        [data-theme="dark"] :is(.role-Architect, .filter-Architect)   { --role-bg: rgba(168, 85, 247, 0.22);  --role-fg: #d8b4fe; --role-border: rgba(168, 85, 247, 0.5);  --role-solid: #7e22ce; }
+        [data-theme="dark"] :is(.role-RTE, .filter-RTE)               { --role-bg: rgba(6, 182, 212, 0.22);   --role-fg: #67e8f9; --role-border: rgba(6, 182, 212, 0.5);   --role-solid: #0e7490; }
+        [data-theme="dark"] :is(.role-SM, .filter-SM)                 { --role-bg: rgba(234, 179, 8, 0.22);   --role-fg: #fde047; --role-border: rgba(234, 179, 8, 0.5);   --role-solid: #a16207; }
+        [data-theme="dark"] :is(.role-TechLead, .filter-TechLead)     { --role-bg: rgba(148, 163, 184, 0.22); --role-fg: #e2e8f0; --role-border: rgba(148, 163, 184, 0.48); --role-solid: #475569; }
+        [data-theme="dark"] :is(.role-Developers, .filter-Developers) { --role-bg: rgba(34, 197, 94, 0.22);   --role-fg: #86efac; --role-border: rgba(34, 197, 94, 0.5);   --role-solid: #15803d; }
 
         .legend {
             display: none;
@@ -396,10 +483,40 @@
 
         /* Swimlanes */
         .swimlane-container {
+            position: relative;
             display: flex;
             flex-direction: column;
             gap: 28px;
             min-width: 1600px;
+        }
+
+        .connector-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+            overflow: visible;
+        }
+
+        .connector-path {
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            opacity: 0.85;
+        }
+
+        .connector-path.connector-source {
+            stroke: var(--success);
+        }
+
+        .connector-path.connector-target {
+            stroke: var(--danger);
+        }
+
+        .connector-path.connector-conflict {
+            stroke-dasharray: 5 4;
         }
 
         .swimlane {
@@ -499,12 +616,48 @@
         }
 
         .sprint-header {
+            position: relative;
             color: var(--text);
-            padding: 0 4px 10px;
+            padding: 0 26px 10px 4px;
             margin-bottom: 10px;
             font-weight: 600;
             font-size: 13px;
             border-bottom: 2px solid var(--border);
+        }
+
+        .sprint-edit-btn {
+            position: absolute;
+            top: 0;
+            right: 2px;
+            width: 22px;
+            height: 22px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sprint-header:hover .sprint-edit-btn,
+        .sprint-header:focus-within .sprint-edit-btn {
+            opacity: 1;
+        }
+
+        .sprint-edit-btn:hover {
+            background: var(--surface);
+            border-color: var(--border-strong);
+            color: var(--accent);
+        }
+
+        .sprint-edit-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
         }
 
         .sprint-subtitle {
@@ -561,13 +714,17 @@
             color: #fff;
         }
 
-        .activity-card[data-description]:hover::after,
-        .activity-card[data-description]:focus-visible::after {
-            content: attr(data-description);
-            position: absolute;
-            left: 50%;
-            bottom: calc(100% + 8px);
-            transform: translateX(-50%);
+        @media (hover: none) {
+            .activity-card .edit-icon,
+            .sprint-edit-btn {
+                opacity: 0.78;
+            }
+        }
+
+        /* Floating tooltip rendered in body so it is never clipped by swimlane or scroll edges */
+        .card-tooltip {
+            position: fixed;
+            z-index: 2500;
             background: var(--inverse-bg);
             color: var(--inverse-fg);
             padding: 8px 12px;
@@ -575,25 +732,40 @@
             font-size: 12px;
             font-weight: 400;
             line-height: 1.5;
-            white-space: normal;
             max-width: 300px;
-            width: max-content;
-            z-index: 1000;
             box-shadow: var(--shadow-md);
             pointer-events: none;
+            white-space: normal;
         }
 
-        .activity-card[data-description]:hover::before,
-        .activity-card[data-description]:focus-visible::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            bottom: calc(100% + 2px);
-            transform: translateX(-50%);
-            border: 6px solid transparent;
-            border-top-color: var(--inverse-bg);
-            z-index: 1001;
-            pointer-events: none;
+        .card-tooltip[hidden] {
+            display: none;
+        }
+
+        .activity-card.has-conflict {
+            border-color: var(--warning-border);
+            box-shadow: inset 3px 0 0 var(--warning-border), var(--shadow-sm);
+        }
+
+        .card-warning {
+            margin-top: 8px;
+            padding: 4px 7px;
+            border-radius: 4px;
+            background: var(--warning-soft);
+            color: var(--warning);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.35;
+        }
+
+        .card-warning svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+            flex-shrink: 0;
         }
 
         /* Line showing where a dragged card will land */
@@ -1374,6 +1546,17 @@
             background: var(--success-soft) !important;
         }
 
+        .matrix-cell-conflict {
+            color: var(--warning);
+            font-weight: 700;
+            background: var(--warning-soft) !important;
+        }
+
+        .matrix-legend-warn {
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
         .matrix-cell-self {
             background: var(--bg) !important;
         }
@@ -1419,6 +1602,9 @@
             .controls,
             .header-actions,
             .edit-icon,
+            .sprint-edit-btn,
+            .card-tooltip,
+            .connector-layer,
             .selection-bar,
             .toast,
             .modal,
@@ -1509,8 +1695,23 @@
         <div class="controls">
             <div class="control-section">
                 <button class="btn btn-primary" onclick="newPlan()" title="Start an empty plan with the same sprints">New plan</button>
-                <button class="btn btn-primary" id="saveFileButton" onclick="saveToFile()">Save to file</button>
-                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Load from file</button>
+                <div class="dropdown" id="exportDropdown">
+                    <button type="button" class="btn btn-primary dropdown-toggle" id="exportButton" onclick="toggleExportMenu(event)" aria-haspopup="menu" aria-expanded="false" title="Export the plan as a JSON file or a Jira-ready CSV">
+                        <span>Export</span>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.427 6.427a.75.75 0 0 1 1.06 0L8 8.94l2.513-2.513a.75.75 0 1 1 1.06 1.06l-3.043 3.044a.75.75 0 0 1-1.06 0L4.427 7.487a.75.75 0 0 1 0-1.06z"/></svg>
+                    </button>
+                    <div class="dropdown-menu" id="exportMenu" role="menu" aria-labelledby="exportButton" hidden>
+                        <button type="button" class="dropdown-item" id="saveFileButton" role="menuitem" onclick="closeExportMenu(); saveToFile();" title="Download the full plan as a JSON file you can reload later">
+                            <span class="dropdown-item-title">JSON</span>
+                            <span class="dropdown-item-desc">Full backup &amp; reloadable plan</span>
+                        </button>
+                        <button type="button" class="dropdown-item" id="exportJiraButton" role="menuitem" onclick="closeExportMenu(); exportToJira();" title="Export activities, sprints, roles, and dependencies as a CSV file for Jira import">
+                            <span class="dropdown-item-title">Jira</span>
+                            <span class="dropdown-item-desc">CSV with sprints, labels &amp; blocker links</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="loadFileButton" onclick="document.getElementById('fileInput').click()" title="Import">Load</button>
                 <button class="btn btn-primary" onclick="window.print()" title="Print the board or save it as PDF">Print</button>
                 <input type="file" id="fileInput" class="file-input" accept=".json" onchange="loadFromFile(event)">
                 <span class="file-status" id="fileStatus">
@@ -1519,6 +1720,8 @@
                 </span>
             </div>
             <div class="control-section">
+                <button type="button" class="btn btn-primary" id="undoButton" onclick="undoAction()" disabled title="Undo (Ctrl+Z)">Undo</button>
+                <button type="button" class="btn btn-primary" id="redoButton" onclick="redoAction()" disabled title="Redo (Ctrl+Y)">Redo</button>
                 <button class="btn btn-accent" onclick="openNewActivityModal()">New activity</button>
                 <button class="btn btn-primary" onclick="showDependencyMatrix()">Dependency matrix</button>
             </div>
@@ -1575,6 +1778,8 @@
         <span class="selection-hint"><kbd>Esc</kbd> to clear</span>
         <button type="button" class="selection-close" onclick="clearSelection()" aria-label="Clear selection">×</button>
     </div>
+
+    <div class="card-tooltip" id="cardTooltip" role="tooltip" hidden></div>
 
     <div class="toast" id="toast" role="status" aria-live="polite">
         <span id="toastMessage"></span>
@@ -2050,6 +2255,7 @@
                 collapsedLanes[lane] = !collapsedLanes[lane];
                 swimlane.classList.toggle('collapsed', collapsedLanes[lane]);
                 header.setAttribute('aria-expanded', String(!collapsedLanes[lane]));
+                drawConnectors();
             };
             if (collapsedLanes[lane]) swimlane.classList.add('collapsed');
             return header;
@@ -2087,11 +2293,23 @@
             renderTimeline();
             setupDragAndDrop();
             updateSaveState();
+            updateHistoryButtons();
             if (restored) {
                 showToast('Restored your plan from this browser');
             }
 
             document.addEventListener('keydown', handleGlobalKeys);
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('exportDropdown');
+                if (dropdown && !dropdown.contains(e.target)) closeExportMenu();
+            });
+            window.addEventListener('scroll', hideCardTooltip, true);
+            let resizeRaf = null;
+            window.addEventListener('resize', () => {
+                hideCardTooltip();
+                if (resizeRaf) cancelAnimationFrame(resizeRaf);
+                resizeRaf = requestAnimationFrame(drawConnectors);
+            });
 
             // Only warn when changes would really be lost (browser storage blocked).
             window.addEventListener('beforeunload', (e) => {
@@ -2132,9 +2350,100 @@
             persistBaseline();
         }
 
+        // ---------- Undo / Redo History ----------
+        const MAX_HISTORY = 50;
+        const undoStack = [];
+        const redoStack = [];
+
+        function captureState(label = 'change') {
+            return {
+                sprints: JSON.stringify(data.sprints),
+                unsavedToFile,
+                baseline: baseline ? { ...baseline } : null,
+                label
+            };
+        }
+
+        function pushUndo(state) {
+            undoStack.push(state);
+            if (undoStack.length > MAX_HISTORY) undoStack.shift();
+            redoStack.length = 0;
+            updateHistoryButtons();
+        }
+
+        function applyHistoryState(state) {
+            data.sprints = normalizeSprints(JSON.parse(state.sprints));
+            unsavedToFile = !!state.unsavedToFile;
+            if (state.baseline) {
+                baseline = { ...state.baseline };
+                persistBaseline();
+            }
+            collectAllActivities();
+            renderTimeline();
+            persistPlan();
+            updateSaveState();
+        }
+
+        function undoAction(customMessage) {
+            if (undoStack.length === 0) return;
+            const prev = undoStack.pop();
+            redoStack.push(captureState(prev.label));
+            applyHistoryState(prev);
+            updateHistoryButtons();
+            showToast(customMessage || `Undid ${prev.label}`);
+        }
+
+        function redoAction() {
+            if (redoStack.length === 0) return;
+            const next = redoStack.pop();
+            undoStack.push(captureState(next.label));
+            if (undoStack.length > MAX_HISTORY) undoStack.shift();
+            applyHistoryState(next);
+            updateHistoryButtons();
+            showToast(`Redid ${next.label}`);
+        }
+
+        function updateHistoryButtons() {
+            const undoBtn = document.getElementById('undoButton');
+            const redoBtn = document.getElementById('redoButton');
+            if (undoBtn) {
+                undoBtn.disabled = undoStack.length === 0;
+                undoBtn.title = undoStack.length
+                    ? `Undo ${undoStack[undoStack.length - 1].label} (Ctrl+Z)`
+                    : 'Nothing to undo (Ctrl+Z)';
+            }
+            if (redoBtn) {
+                redoBtn.disabled = redoStack.length === 0;
+                redoBtn.title = redoStack.length
+                    ? `Redo ${redoStack[redoStack.length - 1].label} (Ctrl+Y)`
+                    : 'Nothing to redo (Ctrl+Y)';
+            }
+        }
+
+        // ---------- Export Dropdown ----------
+        function toggleExportMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('exportMenu');
+            const btn = document.getElementById('exportButton');
+            const open = menu.hidden;
+            menu.hidden = !open;
+            btn.setAttribute('aria-expanded', String(open));
+            if (open) {
+                const first = menu.querySelector('.dropdown-item');
+                if (first) first.focus();
+            }
+        }
+
+        function closeExportMenu() {
+            const menu = document.getElementById('exportMenu');
+            const btn = document.getElementById('exportButton');
+            if (menu) menu.hidden = true;
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
         function discardChanges() {
             if (!baseline || !unsavedToFile) return;
-            const current = JSON.stringify(data.sprints);
+            const prevState = captureState('discard changes');
             const label = baseline.label;
 
             data.sprints = normalizeSprints(JSON.parse(baseline.sprints));
@@ -2143,15 +2452,20 @@
             unsavedToFile = false;
             persistPlan();
             updateSaveState();
+            pushUndo(prevState);
 
             showToast(`Changes discarded. Back to ${label}.`, {
                 actionLabel: 'Undo',
                 duration: 8000,
                 onAction: () => {
-                    data.sprints = JSON.parse(current);
-                    collectAllActivities();
-                    renderTimeline();
-                    planChanged('Changes restored');
+                    if (undoStack[undoStack.length - 1] === prevState) {
+                        undoAction('Changes restored');
+                    } else {
+                        data.sprints = JSON.parse(prevState.sprints);
+                        collectAllActivities();
+                        renderTimeline();
+                        planChanged('Changes restored');
+                    }
                 }
             });
         }
@@ -2199,7 +2513,7 @@
                 showToast(message || 'Saved in this browser', options);
             } else {
                 showToast(
-                    (message ? message + '. ' : '') + 'Not saved: this browser blocks storage. Use "Save to file" to keep your changes.',
+                    (message ? message + '. ' : '') + 'Not saved: this browser blocks storage. Use "Export > JSON" to keep your changes.',
                     { ...options, tone: 'warning', duration: 7000 }
                 );
             }
@@ -2246,8 +2560,15 @@
         function handleGlobalKeys(e) {
             const activityModalOpen = document.getElementById('activityModal').classList.contains('show');
             const matrixOpen = document.getElementById('matrixModal').classList.contains('show');
+            const exportMenu = document.getElementById('exportMenu');
+            const exportMenuOpen = exportMenu && !exportMenu.hidden;
 
             if (e.key === 'Escape') {
+                if (exportMenuOpen) {
+                    closeExportMenu();
+                    document.getElementById('exportButton').focus();
+                    return;
+                }
                 if (activityModalOpen) { closeModal(); return; }
                 if (matrixOpen) { closeMatrixModal(); return; }
                 const search = document.getElementById('searchInput');
@@ -2260,14 +2581,38 @@
                 return;
             }
 
+            if (exportMenuOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                const items = [...exportMenu.querySelectorAll('.dropdown-item')];
+                const idx = items.indexOf(document.activeElement);
+                const next = e.key === 'ArrowDown'
+                    ? items[(idx + 1) % items.length]
+                    : items[(idx - 1 + items.length) % items.length];
+                if (next) next.focus();
+                return;
+            }
+
             if (e.key === 'Tab' && (activityModalOpen || matrixOpen)) {
                 trapFocus(e, document.getElementById(activityModalOpen ? 'activityModal' : 'matrixModal'));
                 return;
             }
 
-            if (e.key === '/' && !activityModalOpen && !matrixOpen && !isTyping(e.target)) {
-                e.preventDefault();
-                document.getElementById('searchInput').focus();
+            if (!activityModalOpen && !matrixOpen && !isTyping(e.target)) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                    e.preventDefault();
+                    if (e.shiftKey) redoAction();
+                    else undoAction();
+                    return;
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                    e.preventDefault();
+                    redoAction();
+                    return;
+                }
+                if (e.key === '/') {
+                    e.preventDefault();
+                    document.getElementById('searchInput').focus();
+                }
             }
         }
 
@@ -2321,9 +2666,174 @@
             });
         }
 
+        // ---------- Conflict Detection & Tooltips ----------
+        function findActivityLocation(activityId) {
+            for (let i = 0; i < data.sprints.length; i++) {
+                if (data.sprints[i].artActivities.some(a => a.id === activityId)) {
+                    return { sprintIndex: i, layer: 'art' };
+                }
+                if (data.sprints[i].teamActivities.some(a => a.id === activityId)) {
+                    return { sprintIndex: i, layer: 'team' };
+                }
+            }
+            return { sprintIndex: 0, layer: 'art' };
+        }
+
+        function analyzeDependencies() {
+            const sprintMap = {};
+            data.sprints.forEach((sprint, idx) => {
+                [...sprint.artActivities, ...sprint.teamActivities].forEach(a => {
+                    sprintMap[a.id] = idx;
+                });
+            });
+
+            // Detect circular dependencies via Tarjan's strongly connected components
+            let index = 0;
+            const indices = {};
+            const lowlink = {};
+            const onStack = {};
+            const stack = [];
+            const cycleIds = new Set();
+
+            function strongConnect(id) {
+                indices[id] = lowlink[id] = index++;
+                stack.push(id);
+                onStack[id] = true;
+
+                const act = allActivities[id];
+                if (act) {
+                    act.dependencies.forEach(depId => {
+                        if (!allActivities[depId]) return;
+                        if (indices[depId] === undefined) {
+                            strongConnect(depId);
+                            lowlink[id] = Math.min(lowlink[id], lowlink[depId]);
+                        } else if (onStack[depId]) {
+                            lowlink[id] = Math.min(lowlink[id], indices[depId]);
+                        }
+                    });
+                }
+
+                if (lowlink[id] === indices[id]) {
+                    const scc = [];
+                    while (true) {
+                        const w = stack.pop();
+                        onStack[w] = false;
+                        scc.push(w);
+                        if (w === id) break;
+                    }
+                    if (scc.length > 1) {
+                        scc.forEach(member => cycleIds.add(member));
+                    }
+                }
+            }
+
+            Object.keys(allActivities).forEach(id => {
+                if (indices[id] === undefined) strongConnect(id);
+            });
+
+            const conflictsById = {};
+            let backwardCount = 0;
+            Object.values(allActivities).forEach(a => {
+                const mySprint = sprintMap[a.id];
+                const laterNeeds = a.dependencies
+                    .filter(depId => sprintMap[depId] !== undefined && sprintMap[depId] > mySprint)
+                    .map(depId => ({
+                        id: depId,
+                        title: allActivities[depId].title,
+                        sprintName: data.sprints[sprintMap[depId]].name
+                    }));
+                backwardCount += laterNeeds.length;
+                const inCycle = cycleIds.has(a.id);
+                if (laterNeeds.length > 0 || inCycle) {
+                    conflictsById[a.id] = { laterNeeds, inCycle };
+                }
+            });
+
+            return { conflictsById, sprintMap, cycleIds, backwardCount };
+        }
+
+        function showCardTooltip(card) {
+            const text = card && card.dataset ? card.dataset.description : '';
+            const tip = document.getElementById('cardTooltip');
+            if (!text || !tip || draggedActivity) {
+                hideCardTooltip();
+                return;
+            }
+            tip.textContent = text;
+            tip.hidden = false;
+            const rect = card.getBoundingClientRect();
+            const tipRect = tip.getBoundingClientRect();
+            const controls = document.querySelector('.controls');
+            const topFloor = controls ? controls.getBoundingClientRect().bottom + 6 : 8;
+
+            let top = rect.top - tipRect.height - 8;
+            if (top < topFloor) {
+                top = Math.min(window.innerHeight - tipRect.height - 8, rect.bottom + 8);
+            }
+            let left = rect.left + rect.width / 2 - tipRect.width / 2;
+            left = Math.max(12, Math.min(left, window.innerWidth - tipRect.width - 12));
+
+            tip.style.top = `${Math.round(top)}px`;
+            tip.style.left = `${Math.round(left)}px`;
+        }
+
+        function hideCardTooltip() {
+            const tip = document.getElementById('cardTooltip');
+            if (tip) tip.hidden = true;
+        }
+
+        function createSprintHeader(sprint, sprintIndex) {
+            const header = document.createElement('div');
+            header.className = 'sprint-header';
+
+            const nameEl = document.createElement('div');
+            nameEl.textContent = sprint.name;
+            header.appendChild(nameEl);
+
+            const subEl = document.createElement('div');
+            subEl.className = 'sprint-subtitle';
+            subEl.textContent = sprint.subtitle;
+            header.appendChild(subEl);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'sprint-edit-btn';
+            editBtn.title = `Edit ${sprint.name}`;
+            editBtn.setAttribute('aria-label', `Edit ${sprint.name}`);
+            editBtn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61zm1.414 1.06a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354l-1.086-1.086zM11.189 6.25 9.75 4.81l-6.286 6.287a.25.25 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064l6.286-6.286z"/></svg>';
+            editBtn.onclick = (e) => {
+                e.stopPropagation();
+                openEditSprintModal(sprintIndex);
+            };
+            header.appendChild(editBtn);
+
+            return header;
+        }
+
+        function createConnectorSvg() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.id = 'connectorLayer';
+            svg.classList.add('connector-layer');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.innerHTML = `
+                <defs>
+                    <marker id="arrow-source" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--success)" />
+                    </marker>
+                    <marker id="arrow-target" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--danger)" />
+                    </marker>
+                </defs>`;
+            return svg;
+        }
+
         function renderTimeline() {
+            hideCardTooltip();
             const container = document.getElementById('swimlaneContainer');
             container.innerHTML = '';
+            container.appendChild(createConnectorSvg());
+
+            const { conflictsById } = analyzeDependencies();
 
             // Create ART Layer Swimlane
             const artSwimlane = document.createElement('div');
@@ -2340,10 +2850,7 @@
                 column.className = 'sprint-column';
                 column.dataset.sprintIndex = sprintIndex;
 
-                const header = document.createElement('div');
-                header.className = 'sprint-header';
-                header.innerHTML = `${escapeHtml(sprint.name)}<div class="sprint-subtitle">${escapeHtml(sprint.subtitle)}</div>`;
-                column.appendChild(header);
+                column.appendChild(createSprintHeader(sprint, sprintIndex));
 
                 const artSection = document.createElement('div');
                 artSection.className = 'layer-section';
@@ -2351,7 +2858,7 @@
                 artSection.dataset.sprintIndex = sprintIndex;
 
                 sprint.artActivities.forEach(activity => {
-                    artSection.appendChild(createActivityCard(activity));
+                    artSection.appendChild(createActivityCard(activity, conflictsById[activity.id]));
                 });
                 column.appendChild(artSection);
                 artContent.appendChild(column);
@@ -2375,10 +2882,7 @@
                 column.className = 'sprint-column';
                 column.dataset.sprintIndex = sprintIndex;
 
-                const header = document.createElement('div');
-                header.className = 'sprint-header';
-                header.innerHTML = `${escapeHtml(sprint.name)}<div class="sprint-subtitle">${escapeHtml(sprint.subtitle)}</div>`;
-                column.appendChild(header);
+                column.appendChild(createSprintHeader(sprint, sprintIndex));
 
                 const teamSection = document.createElement('div');
                 teamSection.className = 'layer-section';
@@ -2386,7 +2890,7 @@
                 teamSection.dataset.sprintIndex = sprintIndex;
 
                 sprint.teamActivities.forEach(activity => {
-                    teamSection.appendChild(createActivityCard(activity));
+                    teamSection.appendChild(createActivityCard(activity, conflictsById[activity.id]));
                 });
                 column.appendChild(teamSection);
                 teamContent.appendChild(column);
@@ -2398,7 +2902,7 @@
             refreshView();
         }
 
-        function createActivityCard(activity) {
+        function createActivityCard(activity, conflict) {
             const card = document.createElement('div');
             card.className = 'activity-card';
             card.dataset.id = activity.id;
@@ -2414,6 +2918,18 @@
                     selectActivity(activity.id);
                 }
             });
+            card.addEventListener('mouseenter', () => showCardTooltip(card));
+            card.addEventListener('mouseleave', hideCardTooltip);
+            card.addEventListener('focusin', (e) => {
+                if (e.target === card) {
+                    try {
+                        if (card.matches(':focus-visible')) showCardTooltip(card);
+                    } catch (err) {
+                        showCardTooltip(card);
+                    }
+                }
+            });
+            card.addEventListener('focusout', hideCardTooltip);
 
             const editIcon = document.createElement('button');
             editIcon.type = 'button';
@@ -2423,6 +2939,7 @@
             editIcon.title = 'Edit activity';
             editIcon.onclick = (e) => {
                 e.stopPropagation();
+                hideCardTooltip();
                 openEditModal(activity);
             };
 
@@ -2462,9 +2979,34 @@
             card.appendChild(title);
             card.appendChild(outcomes);
 
+            if (conflict) {
+                card.classList.add('has-conflict');
+                const warning = document.createElement('div');
+                warning.className = 'card-warning';
+                const parts = [];
+                const details = [];
+                if (conflict.laterNeeds.length > 0) {
+                    parts.push(`Needs later sprint (${conflict.laterNeeds.length})`);
+                    details.push(`Needs from later sprint: ${conflict.laterNeeds.map(n => `${n.title} (${n.sprintName})`).join(', ')}`);
+                }
+                if (conflict.inCycle) {
+                    parts.push('Dependency cycle');
+                    details.push('Part of a circular dependency chain');
+                }
+                warning.title = details.join(' · ');
+                warning.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575L6.457 1.047zM8 5a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8 5zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span>${escapeHtml(parts.join(' · '))}</span>`;
+                card.appendChild(warning);
+            }
+
             card.onclick = (e) => {
                 if (e.target.closest('.edit-icon')) return;
                 selectActivity(activity.id);
+            };
+            card.ondblclick = (e) => {
+                if (e.target.closest('.edit-icon')) return;
+                e.stopPropagation();
+                hideCardTooltip();
+                openEditModal(activity);
             };
 
             return card;
@@ -2526,6 +3068,7 @@
             // Mouse (and pen) dragging
             document.addEventListener('dragstart', (e) => {
                 if (e.target.classList && e.target.classList.contains('activity-card')) {
+                    hideCardTooltip();
                     draggedActivity = e.target.dataset.id;
                     e.target.classList.add('dragging');
                     e.dataTransfer.effectAllowed = 'move';
@@ -2652,6 +3195,7 @@
             const activity = allActivities[activityId];
             if (!activity) return;
 
+            const prevState = captureState(`move "${activity.title}"`);
             const before = JSON.stringify(data.sprints.map(sp => [sp.artActivities.map(a => a.id), sp.teamActivities.map(a => a.id)]));
 
             data.sprints.forEach(sprint => {
@@ -2672,7 +3216,85 @@
 
             const after = JSON.stringify(data.sprints.map(sp => [sp.artActivities.map(a => a.id), sp.teamActivities.map(a => a.id)]));
             renderTimeline();
-            if (before !== after) planChanged();
+            if (before !== after) {
+                pushUndo(prevState);
+                planChanged();
+            }
+        }
+
+        function drawConnectors() {
+            const svg = document.getElementById('connectorLayer');
+            const container = document.getElementById('swimlaneContainer');
+            if (!svg || !container) return;
+
+            svg.querySelectorAll('.connector-path').forEach(p => p.remove());
+            if (!selectedActivity || !allActivities[selectedActivity]) return;
+
+            const selEl = cardElement(selectedActivity);
+            if (!selEl || selEl.offsetParent === null || selEl.classList.contains('hidden')) return;
+
+            const cRect = container.getBoundingClientRect();
+            svg.setAttribute('viewBox', `0 0 ${container.scrollWidth} ${container.scrollHeight}`);
+            svg.setAttribute('width', container.scrollWidth);
+            svg.setAttribute('height', container.scrollHeight);
+
+            const boxOf = el => {
+                const r = el.getBoundingClientRect();
+                return {
+                    left: r.left - cRect.left,
+                    right: r.right - cRect.left,
+                    top: r.top - cRect.top,
+                    bottom: r.bottom - cRect.top,
+                    cx: r.left - cRect.left + r.width / 2,
+                    cy: r.top - cRect.top + r.height / 2
+                };
+            };
+
+            const selBox = boxOf(selEl);
+            const activity = allActivities[selectedActivity];
+            const { conflictsById, sprintMap } = analyzeDependencies();
+            const mySprint = sprintMap[selectedActivity];
+
+            const makePath = (fromBox, toBox, kind, isConflict) => {
+                let d;
+                if (fromBox.right < toBox.left - 8) {
+                    const x1 = fromBox.right, y1 = fromBox.cy;
+                    const x2 = toBox.left - 4, y2 = toBox.cy;
+                    const dx = Math.max(36, (x2 - x1) * 0.45);
+                    d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+                } else if (toBox.right < fromBox.left - 8) {
+                    const x1 = fromBox.left, y1 = fromBox.cy;
+                    const x2 = toBox.right + 4, y2 = toBox.cy;
+                    const dx = Math.max(36, (x1 - x2) * 0.45);
+                    d = `M ${x1} ${y1} C ${x1 - dx} ${y1}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+                } else {
+                    const x1 = fromBox.right, y1 = fromBox.cy;
+                    const x2 = toBox.right + 4, y2 = toBox.cy;
+                    const bulge = Math.max(x1, x2) + 28 + Math.min(40, Math.abs(y2 - y1) * 0.12);
+                    d = `M ${x1} ${y1} C ${bulge} ${y1}, ${bulge} ${y2}, ${x2} ${y2}`;
+                }
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d);
+                path.classList.add('connector-path', `connector-${kind}`);
+                if (isConflict) path.classList.add('connector-conflict');
+                path.setAttribute('marker-end', `url(#arrow-${kind})`);
+                svg.appendChild(path);
+            };
+
+            activity.dependencies.forEach(depId => {
+                const depEl = cardElement(depId);
+                if (!depEl || depEl.offsetParent === null || depEl.classList.contains('hidden')) return;
+                const isConflict = (sprintMap[depId] > mySprint) || !!(conflictsById[selectedActivity]?.inCycle && conflictsById[depId]?.inCycle);
+                makePath(boxOf(depEl), selBox, 'source', isConflict);
+            });
+
+            activity.usedBy.forEach(targetId => {
+                const targetEl = cardElement(targetId);
+                if (!targetEl || targetEl.offsetParent === null || targetEl.classList.contains('hidden')) return;
+                const isConflict = (sprintMap[targetId] < mySprint) || !!(conflictsById[selectedActivity]?.inCycle && conflictsById[targetId]?.inCycle);
+                makePath(selBox, boxOf(targetEl), 'target', isConflict);
+            });
         }
 
         function selectActivity(activityId) {
@@ -2706,6 +3328,7 @@
             document.getElementById('selectionNeeds').textContent = activity.dependencies.length;
             document.getElementById('selectionUsedBy').textContent = activity.usedBy.length;
             document.getElementById('selectionBar').hidden = false;
+            drawConnectors();
         }
 
         function clearSelection() {
@@ -2716,6 +3339,7 @@
             });
             const bar = document.getElementById('selectionBar');
             if (bar) bar.hidden = true;
+            drawConnectors();
         }
 
         function openNewActivityModal() {
@@ -2820,28 +3444,28 @@
                 </div>
             `;
 
-            if (isNew) {
-                html += `
-                    <div class="form-group">
-                        <label for="activity-sprint">Sprint</label>
-                        <select id="activity-sprint">
-                `;
-                data.sprints.forEach((sprint, idx) => {
-                    html += `<option value="${idx}">${escapeHtml(sprint.name)} - ${escapeHtml(sprint.subtitle)}</option>`;
-                });
-                html += `
-                        </select>
-                    </div>
+            const loc = isNew ? { sprintIndex: 0, layer: 'art' } : findActivityLocation(activity.id);
+            html += `
+                <div class="form-group">
+                    <label for="activity-sprint">Sprint</label>
+                    <select id="activity-sprint">
+            `;
+            data.sprints.forEach((sprint, idx) => {
+                const selected = idx === loc.sprintIndex ? 'selected' : '';
+                html += `<option value="${idx}" ${selected}>${escapeHtml(sprint.name)} - ${escapeHtml(sprint.subtitle)}</option>`;
+            });
+            html += `
+                    </select>
+                </div>
 
-                    <div class="form-group">
-                        <label for="activity-layer">Layer</label>
-                        <select id="activity-layer">
-                            <option value="art">ART Layer</option>
-                            <option value="team">Team Layer</option>
-                        </select>
-                    </div>
-                `;
-            }
+                <div class="form-group">
+                    <label for="activity-layer">Layer</label>
+                    <select id="activity-layer">
+                        <option value="art" ${loc.layer === 'art' ? 'selected' : ''}>ART Layer</option>
+                        <option value="team" ${loc.layer === 'team' ? 'selected' : ''}>Team Layer</option>
+                    </select>
+                </div>
+            `;
 
             html += `
                 <div class="form-group">
@@ -3032,10 +3656,71 @@
             activity.usedBy = newUsedBy;
         }
 
+        function openEditSprintModal(sprintIndex) {
+            const sprint = data.sprints[sprintIndex];
+            if (!sprint) return;
+            const modal = document.getElementById('activityModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = 'Edit sprint';
+            editingActivityId = null;
+            modalBody.innerHTML = `
+                <div class="form-group">
+                    <label for="sprint-name">Sprint Name</label>
+                    <input type="text" id="sprint-name" value="${escapeHtml(sprint.name)}" placeholder="e.g. Sprint 1" aria-describedby="error-sprint-name">
+                    <p class="field-error" id="error-sprint-name" hidden></p>
+                </div>
+                <div class="form-group">
+                    <label for="sprint-subtitle">Subtitle</label>
+                    <input type="text" id="sprint-subtitle" value="${escapeHtml(sprint.subtitle)}" placeholder="e.g. Foundation &amp; Vision" aria-describedby="error-sprint-subtitle">
+                    <p class="field-error" id="error-sprint-subtitle" hidden></p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-success" onclick="saveSprintChanges(${sprintIndex})">Save sprint</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            `;
+            modalBody.oninput = modalBody.onchange = (e) => {
+                if (e.target.id === 'sprint-name' && e.target.value.trim()) setFieldError('sprint-name', '', e.target);
+                if (e.target.id === 'sprint-subtitle' && e.target.value.trim()) setFieldError('sprint-subtitle', '', e.target);
+            };
+            openDialog(modal, document.getElementById('sprint-name'));
+        }
+
+        function saveSprintChanges(sprintIndex) {
+            const sprint = data.sprints[sprintIndex];
+            if (!sprint) return;
+            const nameField = document.getElementById('sprint-name');
+            const subField = document.getElementById('sprint-subtitle');
+            const name = nameField.value.trim();
+            const subtitle = subField.value.trim();
+
+            setFieldError('sprint-name', !name ? 'Give the sprint a name.' : '', nameField);
+            setFieldError('sprint-subtitle', !subtitle ? 'Add a sprint subtitle.' : '', subField);
+            if (!name) { nameField.focus(); return; }
+            if (!subtitle) { subField.focus(); return; }
+
+            if (sprint.name === name && sprint.subtitle === subtitle) {
+                closeModal();
+                return;
+            }
+
+            const prevState = captureState(`rename "${sprint.name}"`);
+            sprint.name = name;
+            sprint.subtitle = subtitle;
+
+            closeModal();
+            renderTimeline();
+            pushUndo(prevState);
+            planChanged(`Updated "${name}"`);
+        }
+
         function saveNewActivity() {
             const form = readActivityForm();
             if (!form) return;
 
+            const prevState = captureState(`create "${form.title}"`);
             const sprintIndex = parseInt(document.getElementById('activity-sprint').value);
             const layer = document.getElementById('activity-layer').value;
             const newId = `s${sprintIndex + 1}-${form.roles[0].toLowerCase()}-${Date.now()}`;
@@ -3059,6 +3744,7 @@
 
             closeModal();
             renderTimeline();
+            pushUndo(prevState);
             planChanged(`Created "${form.title}"`);
         }
 
@@ -3069,15 +3755,32 @@
             const form = readActivityForm();
             if (!form) return;
 
+            const prevState = captureState(`edit "${activity.title}"`);
+            const oldLoc = findActivityLocation(activityId);
+            const newSprintIndex = parseInt(document.getElementById('activity-sprint').value);
+            const newLayer = document.getElementById('activity-layer').value;
+
             activity.title = form.title;
             activity.description = form.description;
             activity.roles = form.roles;
             activity.outcomes = form.outcomes;
             setLinks(activity, form.dependencies, form.usedBy);
 
+            if (newSprintIndex !== oldLoc.sprintIndex || newLayer !== oldLoc.layer) {
+                data.sprints.forEach(sprint => {
+                    sprint.artActivities = sprint.artActivities.filter(a => a.id !== activityId);
+                    sprint.teamActivities = sprint.teamActivities.filter(a => a.id !== activityId);
+                });
+                const targetArray = newLayer === 'art'
+                    ? data.sprints[newSprintIndex].artActivities
+                    : data.sprints[newSprintIndex].teamActivities;
+                targetArray.push(activity);
+            }
+
             closeModal();
             renderTimeline();
-            planChanged();
+            pushUndo(prevState);
+            planChanged(`Updated "${form.title}"`);
         }
 
         // Deleting no longer asks first: it can be undone from the notice instead.
@@ -3089,7 +3792,7 @@
             const activity = allActivities[activityId];
             if (!activity) return;
 
-            const snapshot = JSON.stringify(data.sprints);
+            const prevState = captureState(`delete "${activity.title}"`);
 
             activity.dependencies.forEach(depId => {
                 if (allActivities[depId]) {
@@ -3112,14 +3815,19 @@
 
             closeModal();
             renderTimeline();
+            pushUndo(prevState);
             planChanged(`Deleted "${activity.title}"`, {
                 actionLabel: 'Undo',
                 duration: 8000,
                 onAction: () => {
-                    data.sprints = JSON.parse(snapshot);
-                    collectAllActivities();
-                    renderTimeline();
-                    planChanged(`Restored "${activity.title}"`);
+                    if (undoStack[undoStack.length - 1] === prevState) {
+                        undoAction(`Restored "${activity.title}"`);
+                    } else {
+                        data.sprints = JSON.parse(prevState.sprints);
+                        collectAllActivities();
+                        renderTimeline();
+                        planChanged(`Restored "${activity.title}"`);
+                    }
                 }
             });
         }
@@ -3129,6 +3837,8 @@
         let returnFocus = null;
 
         function openDialog(modal, firstField) {
+            hideCardTooltip();
+            closeExportMenu();
             const active = document.activeElement;
             const card = active && active.closest ? active.closest('.activity-card') : null;
             returnFocus = card ? { cardId: card.dataset.id } : { element: active };
@@ -3184,6 +3894,8 @@
             const modal = document.getElementById('matrixModal');
             const matrixView = document.getElementById('matrixView');
             const codes = activityCodes();
+            const { conflictsById, sprintMap, cycleIds } = analyzeDependencies();
+            const conflictCount = Object.keys(conflictsById).length;
 
             const groups = data.sprints
                 .map(sprint => ({ sprint, items: [...sprint.artActivities, ...sprint.teamActivities] }))
@@ -3193,6 +3905,7 @@
             let html = `
                 <p class="matrix-help">
                     A <span class="matrix-mark">✓</span> means the activity in the row <strong>needs</strong> the activity in the column.
+                    ${conflictCount > 0 ? 'An amber <span class="matrix-cell-conflict matrix-legend-warn">⚠</span> flags a later-sprint dependency or circular loop.' : ''}
                     Codes: S2·A3 is Sprint 2, ART layer, 3rd card (T = Team layer).
                     Click a row or a code to jump to that card.
                 </p>
@@ -3217,7 +3930,17 @@
                     if (row.id === col.id) {
                         html += `<td class="matrix-cell-self${edge}"></td>`;
                     } else if (row.dependencies.includes(col.id)) {
-                        html += `<td class="matrix-cell-has-dep${edge}" title="${escapeHtml(row.title)} needs ${escapeHtml(col.title)}">✓</td>`;
+                        const isLater = sprintMap[col.id] > sprintMap[row.id];
+                        const isCycle = cycleIds.has(row.id) && cycleIds.has(col.id);
+                        if (isLater || isCycle) {
+                            const reason = [
+                                isLater ? `${data.sprints[sprintMap[col.id]].name} is after ${data.sprints[sprintMap[row.id]].name}` : '',
+                                isCycle ? 'circular dependency' : ''
+                            ].filter(Boolean).join('; ');
+                            html += `<td class="matrix-cell-conflict${edge}" title="Conflict: ${escapeHtml(row.title)} needs ${escapeHtml(col.title)} (${escapeHtml(reason)})">⚠</td>`;
+                        } else {
+                            html += `<td class="matrix-cell-has-dep${edge}" title="${escapeHtml(row.title)} needs ${escapeHtml(col.title)}">✓</td>`;
+                        }
                     } else {
                         html += `<td class="${edge.trim()}"></td>`;
                     }
@@ -3300,13 +4023,14 @@
                     (activity && activity.roles.some(r => selectedRoles.has(r)));
                 card.classList.toggle('hidden', !visible);
             });
+            drawConnectors();
         }
 
 
 
         // Start an empty plan with the same sprints. Can be undone.
         function newPlan() {
-            const previous = JSON.stringify(data.sprints);
+            const prevState = captureState('start new plan');
             data.sprints = data.sprints.map(sprint => ({
                 name: sprint.name,
                 subtitle: sprint.subtitle,
@@ -3316,14 +4040,19 @@
             collectAllActivities();
             clearSelection();
             renderTimeline();
+            pushUndo(prevState);
             planChanged('Started a new, empty plan', {
                 actionLabel: 'Undo',
                 duration: 8000,
                 onAction: () => {
-                    data.sprints = JSON.parse(previous);
-                    collectAllActivities();
-                    renderTimeline();
-                    planChanged('Previous plan restored');
+                    if (undoStack[undoStack.length - 1] === prevState) {
+                        undoAction('Previous plan restored');
+                    } else {
+                        data.sprints = JSON.parse(prevState.sprints);
+                        collectAllActivities();
+                        renderTimeline();
+                        planChanged('Previous plan restored');
+                    }
                 }
             });
         }
@@ -3349,10 +4078,92 @@
 
             unsavedToFile = false;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            setBaseline(`the version saved to file at ${time}`);
+            setBaseline(`the version exported to JSON at ${time}`);
             persistPlan();
             updateSaveState();
-            showToast('Saved to file');
+            showToast('Exported plan to JSON');
+        }
+
+        function csvCell(value) {
+            const str = String(value ?? '');
+            if (/[",\r\n]/.test(str)) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        function exportToJira() {
+            const codes = activityCodes();
+            const rows = [];
+            const issueIds = {};
+            let nextId = 1;
+
+            data.sprints.forEach(sprint => {
+                [
+                    { layer: 'ART Layer', items: sprint.artActivities },
+                    { layer: 'Team Layer', items: sprint.teamActivities }
+                ].forEach(({ layer, items }) => {
+                    items.forEach(activity => {
+                        issueIds[activity.id] = String(nextId++);
+                        rows.push({ sprint, layer, activity });
+                    });
+                });
+            });
+
+            if (rows.length === 0) {
+                showToast('Nothing to export: add at least one activity first.', { tone: 'warning', duration: 4000 });
+                return;
+            }
+
+            const maxRoles = Math.max(1, ...rows.map(r => r.activity.roles.length));
+            const maxDeps = Math.max(0, ...rows.map(r => r.activity.dependencies.filter(d => issueIds[d]).length));
+
+            const headers = [
+                'Issue ID',
+                'Issue Type',
+                'Summary',
+                'Description',
+                'Sprint',
+                'Components',
+                ...Array.from({ length: maxRoles }, () => 'Labels'),
+                ...Array.from({ length: maxDeps }, () => 'Link "is blocked by"')
+            ];
+
+            const lines = [headers.map(csvCell).join(',')];
+
+            rows.forEach(({ sprint, layer, activity }) => {
+                const outcomeLines = activity.outcomes.length
+                    ? `\n\nKey Outcomes:\n${activity.outcomes.map(o => `- ${o}`).join('\n')}`
+                    : '';
+                const desc = `${activity.description}${outcomeLines}\n\nCode: ${codes[activity.id] || ''} | Layer: ${layer}`;
+                const roleCols = Array.from({ length: maxRoles }, (_, i) => activity.roles[i] || '');
+                const depIds = activity.dependencies.map(d => issueIds[d]).filter(Boolean);
+                const depCols = Array.from({ length: maxDeps }, (_, i) => depIds[i] || '');
+
+                lines.push([
+                    issueIds[activity.id],
+                    'Task',
+                    activity.title,
+                    desc,
+                    `${sprint.name} - ${sprint.subtitle}`,
+                    layer,
+                    ...roleCols,
+                    ...depCols
+                ].map(csvCell).join(','));
+            });
+
+            const csv = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pi-preparation-plan-jira-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Exported ${rows.length} Jira issues to CSV`);
         }
 
         function normalizeSprints(sprints) {
@@ -3423,7 +4234,7 @@
                         return;
                     }
 
-                    const previous = { sprints: JSON.stringify(data.sprints), unsavedToFile, baseline };
+                    const prevState = captureState(`load ${file.name}`);
                     {
                         data.sprints = normalizeSprints(loadedData.sprints);
                         collectAllActivities();
@@ -3436,20 +4247,25 @@
                         setBaseline(file.name);
                         persistPlan();
                         updateSaveState();
+                        pushUndo(prevState);
                         const count = Object.keys(allActivities).length;
                         showToast(`Loaded ${file.name} (${count} activities)`, {
                             actionLabel: 'Undo',
                             duration: 8000,
                             onAction: () => {
-                                data.sprints = JSON.parse(previous.sprints);
-                                collectAllActivities();
-                                renderTimeline();
-                                unsavedToFile = previous.unsavedToFile;
-                                baseline = previous.baseline;
-                                persistBaseline();
-                                persistPlan();
-                                updateSaveState();
-                                showToast('Previous plan restored');
+                                if (undoStack[undoStack.length - 1] === prevState) {
+                                    undoAction('Previous plan restored');
+                                } else {
+                                    data.sprints = JSON.parse(prevState.sprints);
+                                    collectAllActivities();
+                                    renderTimeline();
+                                    unsavedToFile = prevState.unsavedToFile;
+                                    baseline = prevState.baseline;
+                                    persistBaseline();
+                                    persistPlan();
+                                    updateSaveState();
+                                    showToast('Previous plan restored');
+                                }
                             }
                         });
                     }

@@ -2,9 +2,7 @@
 
 An interactive, single-page web application designed to help Agile Release Trains (ARTs) and Agile teams plan, visualize, and manage dependencies leading up to **Program Increment (PI) Planning** (SAFe framework).
 
-## 🚀 Executable Example
-
-[Launch the interactive PIPE Preparation Plan](https://jpbasto.github.io/pipe-preparation-plan/)
+### ▶ [Launch the interactive PIPE Preparation Plan](https://jpbasto.github.io/pipe-preparation-plan/)
 
 ## 📋 Purpose
 
