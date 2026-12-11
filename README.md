@@ -1,8 +1,8 @@
-# 🎯 PIPE Preparation Plan — Visual Dependency Map for SAFe PI Planning
+# 🎯 PIPE Preparation Plan :: Visual Dependency Map for SAFe PI Planning
 
-A **zero-dependency, single-file interactive dependency board** that helps Agile Release Trains (ARTs), Release Train Engineers (RTEs), Product Managers, and Agile teams coordinate the 6 sprints leading up to **SAFe Program Increment (PI) Planning**—with visual dependency tracing, timing/cycle conflict detection, drag-and-drop scheduling, and one-click **Jira CSV** & **JSON** export.
+A **zero-dependency, single-file interactive dependency board** that helps Agile Release Trains (ARTs), Release Train Engineers (RTEs), Product Managers, and Agile teams coordinate the 6 sprints leading up to **SAFe Program Increment (PI) Planning**, with visual dependency tracing, timing/cycle conflict detection, drag-and-drop scheduling, and one-click **Jira CSV** & **JSON** export.
 
-Just open `index.html` in any browser or host it on GitHub Pages—no build step, no backend, and no setup required.
+Just open `index.html` in any browser or host it on GitHub Pages :: no build step, no backend, and no setup required.
 
 ### ▶ [Launch the interactive PIPE Preparation Plan](https://jpbasto.github.io/pipe-preparation-plan/)
 
