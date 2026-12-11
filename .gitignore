@@ -1,2 +1,10 @@
 __pycache__/
 .pytest_cache/
+
+# Preview environment files
+server.js
+package.json
+package-lock.json
+bun.lock
+node_modules/
+
